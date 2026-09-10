@@ -1,10 +1,10 @@
 import { create } from "zustand";
 
-import type { BuildComponent } from "@/types/components";
+import type { PcComponent } from "@/lib/compatibility/component-schema";
 
 interface BuildState {
-  components: BuildComponent[];
-  addComponent: (component: BuildComponent) => void;
+  components: PcComponent[];
+  addComponent: (component: PcComponent) => void;
   removeComponent: (id: string) => void;
 }
 

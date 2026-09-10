@@ -47,6 +47,7 @@ export function WebMcpBridge() {
         { signal: lifecycle.signal },
       ),
     ).catch((error: unknown) => {
+      if (error instanceof Error && error.name === "AbortError") return;
       console.warn("WebMCP tool registration failed", error);
     });
 

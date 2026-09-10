@@ -11,6 +11,7 @@ import { PerformanceHud } from "@/components/ui/PerformanceHud";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { WebMcpBridge } from "@/components/WebMcpBridge";
 import { useSceneStore } from "@/store/use-scene-store";
+import { useCatalogStore } from "@/store/use-catalog-store";
 
 const SceneCanvas = dynamic(() => import("@/components/three/SceneCanvas"), {
   ssr: false,
@@ -20,6 +21,11 @@ const SceneCanvas = dynamic(() => import("@/components/three/SceneCanvas"), {
     </div>
   ),
 });
+
+const ComponentBrowser = dynamic(
+  () => import("@/components/catalog/ComponentBrowser").then((module) => module.ComponentBrowser),
+  { ssr: false },
+);
 
 export function BuildWorkspace() {
   const debug = useSyncExternalStore(
@@ -31,6 +37,9 @@ export function BuildWorkspace() {
     () => false,
   );
   const resetCamera = useSceneStore((state) => state.resetCamera);
+  const isCatalogOpen = useCatalogStore((state) => state.isOpen);
+  const hasCatalogOpened = useCatalogStore((state) => state.hasOpened);
+  const toggleCatalog = useCatalogStore((state) => state.toggleCatalog);
 
   return (
     <main className="relative h-dvh min-h-[36rem] w-full overflow-hidden bg-[#07080a] text-white">
@@ -94,20 +103,25 @@ export function BuildWorkspace() {
         </p>
       </motion.div>
 
+      {hasCatalogOpened ? <ComponentBrowser /> : null}
+
       <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-stretch gap-3 p-4 sm:flex-row sm:items-end sm:justify-between sm:p-8">
         <motion.button
           type="button"
+          onClick={toggleCatalog}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.12, ease: "easeOut" }}
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.98 }}
-          className="primary-pill pointer-events-auto order-2 sm:order-1"
+          className={`primary-pill pointer-events-auto order-2 sm:order-1 ${isCatalogOpen ? "catalog-open" : ""}`}
+          aria-expanded={isCatalogOpen}
+          aria-controls="component-browser"
         >
           <span className="grid size-7 place-items-center rounded-full bg-black/12">
             <Box aria-hidden="true" className="size-3.5" strokeWidth={1.8} />
           </span>
-          View Components
+          {isCatalogOpen ? "Components" : "View Components"}
         </motion.button>
 
         <motion.div

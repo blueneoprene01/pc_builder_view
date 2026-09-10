@@ -3,28 +3,42 @@ export const componentCategories = [
   "motherboard",
   "cpu",
   "gpu",
-  "ram",
-  "psu",
+  "memory",
+  "storage",
+  "power-supply",
   "cpu-cooler",
   "aio",
-  "storage",
-  "fan",
+  "case-fan",
   "cable",
 ] as const;
 
 export type ComponentCategory = (typeof componentCategories)[number];
 
-export interface BuildComponent {
-  id: string;
-  category: ComponentCategory;
-  name: string;
-  manufacturer: string;
-  estimatedPrice: number;
-  estimatedWattage: number;
-}
+export const componentCategoryLabels: Record<ComponentCategory, string> = {
+  case: "Case",
+  motherboard: "Motherboard",
+  cpu: "CPU",
+  gpu: "GPU",
+  memory: "Memory",
+  storage: "Storage",
+  "power-supply": "Power Supply",
+  "cpu-cooler": "CPU Cooler",
+  aio: "AIO",
+  "case-fan": "Case Fan",
+  cable: "Cable",
+};
 
-export interface BuildSummary {
-  componentCount: number;
-  estimatedPrice: number;
-  estimatedWattage: number;
-}
+export const motherboardFormFactors = ["E-ATX", "ATX", "Micro-ATX", "Mini-ITX"] as const;
+export type MotherboardFormFactor = (typeof motherboardFormFactors)[number];
+
+export const memoryTypes = ["DDR4", "DDR5"] as const;
+export type MemoryType = (typeof memoryTypes)[number];
+
+export const amazonAvailabilityValues = [
+  "in-stock",
+  "out-of-stock",
+  "preorder",
+  "unknown",
+] as const;
+
+export type AmazonAvailability = (typeof amazonAvailabilityValues)[number];

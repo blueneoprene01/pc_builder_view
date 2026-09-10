@@ -18,8 +18,11 @@ function BuildSummaryComponent() {
       components.reduce(
         (total, component) => ({
           componentCount: total.componentCount + 1,
-          estimatedPrice: total.estimatedPrice + component.estimatedPrice,
-          estimatedWattage: total.estimatedWattage + component.estimatedWattage,
+          estimatedPrice:
+            total.estimatedPrice + component.commerce.offlineEstimatedPriceMin,
+          estimatedWattage:
+            total.estimatedWattage +
+            (component.power.typicalWatts ?? component.power.tdpWatts ?? 0),
         }),
         { componentCount: 0, estimatedPrice: 0, estimatedWattage: 0 },
       ),
