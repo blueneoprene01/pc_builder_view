@@ -3,7 +3,7 @@
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import { memo } from "react";
 
-import { AtxCasePlaceholder } from "@/components/three/AtxCasePlaceholder";
+import { AssemblyScene } from "@/components/three/AssemblyScene";
 import { CameraController } from "@/components/three/CameraController";
 import { PerformanceCollector } from "@/components/three/PerformanceCollector";
 
@@ -14,12 +14,16 @@ interface BuildSceneProps {
 function BuildSceneComponent({ debug }: BuildSceneProps) {
   return (
     <>
-      <ambientLight intensity={0.38} color="#c8d4ea" />
+      <ambientLight intensity={1.05} color="#c8d4ea" />
+      <directionalLight position={[0, 2, 8]} intensity={4} color="#e5f1ff" />
       <directionalLight position={[5, 8, 5]} intensity={2.6} color="#f4f7ff" castShadow shadow-mapSize={[1024, 1024]} />
       <directionalLight position={[-5, 3, -4]} intensity={1.2} color="#7b91b7" />
       <spotLight position={[0, 7, -5]} angle={0.55} penumbra={0.9} intensity={22} color="#e9f1ff" />
 
-      <AtxCasePlaceholder />
+      <AssemblyScene />
+      <gridHelper args={[14, 28, "#4c687a", "#263540"]} position={[0, -2.6, 0]} />
+      <gridHelper args={[14, 28, "#354958", "#1c2833"]} position={[0, 4.4, -4]} rotation={[Math.PI / 2, 0, 0]} />
+      <gridHelper args={[14, 28, "#354958", "#1c2833"]} position={[-5, 4.4, 0]} rotation={[0, 0, Math.PI / 2]} />
 
       <ContactShadows position={[0, -2.55, 0]} opacity={0.5} scale={13} blur={2.7} far={8} resolution={512} frames={1} color="#020307" />
 

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ACESFilmicToneMapping, SRGBColorSpace } from "three";
 
 import { BuildScene } from "@/components/three/BuildScene";
+import { CaptureController } from "@/components/three/CaptureController";
 import { DEFAULT_CAMERA_POSITION } from "@/lib/three/camera";
 
 interface SceneCanvasProps {
@@ -32,6 +33,7 @@ export default function SceneCanvas({ debug }: SceneCanvasProps) {
     >
       <Suspense fallback={null}>
         <BuildScene debug={debug} />
+        <CaptureController />
       </Suspense>
     </Canvas>
   );

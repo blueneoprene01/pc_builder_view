@@ -9,7 +9,7 @@ import { componentCategories, pcCaseTypes } from "@/types/components";
 
 describe("component catalog", () => {
   it("validates every seeded component", () => {
-    expect(pcComponentCatalogSchema.parse(componentCatalog)).toHaveLength(29);
+    expect(pcComponentCatalogSchema.parse(componentCatalog)).toHaveLength(39);
   });
 
   it("contains the required sample depth", () => {

@@ -1,6 +1,19 @@
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 
+.part-add-button { display: block; width: 100%; margin-top: .75rem; padding: .55rem .75rem; border: 1px solid #91c4c64a; border-radius: .65rem; color: #d3f4ef; background: #70aaa91a; font-size: .875rem; }
+.part-add-button:hover { background: #70aaa935; }
+.part-add-button:focus-visible { outline: 2px solid #d3f4ef; outline-offset: 3px; }
+.assembly-status { position: absolute; z-index: 21; top: 6.5rem; left: 2rem; width: 16rem; padding: 1rem; border: 1px solid #ffffff16; border-radius: 1rem; background: #10151cdd; backdrop-filter: blur(15px); }
+.installed-list { max-height: 12rem; overflow: auto; margin-top: .5rem; }
+.installed-list li { display: flex; gap: .5rem; align-items: center; justify-content: space-between; font-size: .75rem; padding: .5rem 0; border-bottom: 1px solid #ffffff15; }
+.installed-list button { color: #a4dedd; }
+.catalog-live-total { flex: 0 0 auto; padding: .65rem .85rem; border-top: 1px solid #ffffff12; }
+.catalog-live-total .summary-panel { min-width: 0; padding: .65rem; border: 0; box-shadow: none; background: transparent; }
+@media(min-width: 1100px) { .catalog-is-open [aria-label="Interactive 3D PC case workspace"] { right: 43rem; } }
+@media(max-width: 1100px) { .assembly-status { top: 6rem; left: 1rem; width: 13rem; } .catalog-is-open .assembly-status { display: none; } }
+@media(max-width: 600px) { .assembly-status { top: 5.5rem; padding: .7rem; width: 12rem; } }
+
 :root {
   --background: #07080a;
   --foreground: #f4f6fa;

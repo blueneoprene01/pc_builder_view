@@ -93,7 +93,31 @@ function sampleComponent(input: SampleComponentInput): PcComponentInput {
   };
 }
 
+const showcaseCases = [
+  { manufacturer: "Corsair", name: "6500X", slug: "corsair-6500x", width: 328, height: 496, depth: 481, price: 199 },
+  { manufacturer: "Fractal Design", name: "North XL Tempered Glass", slug: "fractal-north-xl-tg", width: 240, height: 509, depth: 503, price: 179 },
+  { manufacturer: "Lian Li", name: "O11 Vision", slug: "lian-li-o11-vision", width: 304, height: 464.5, depth: 480, price: 139 },
+  { manufacturer: "NZXT", name: "H9 Flow", slug: "nzxt-h9-flow", width: 290, height: 495, depth: 466, price: 159 },
+  { manufacturer: "Cooler Master", name: "MasterBox TD500 Mesh V2", slug: "cooler-master-td500-v2", width: 210, height: 499, depth: 500, price: 99 },
+  { manufacturer: "Phanteks", name: "NV5", slug: "phanteks-nv5", width: 239, height: 528, depth: 477, price: 99 },
+  { manufacturer: "be quiet!", name: "Light Base 600 LX", slug: "be-quiet-light-base-600-lx", width: 305, height: 435, depth: 450, price: 179 },
+  { manufacturer: "Thermaltake", name: "View 270 TG ARGB", slug: "thermaltake-view-270", width: 230, height: 456, depth: 454, price: 89 },
+  { manufacturer: "HYTE", name: "Y60", slug: "hyte-y60", width: 285, height: 462, depth: 456, price: 179 },
+  { manufacturer: "Montech", name: "KING 95", slug: "montech-king-95", width: 300, height: 442, depth: 475, price: 109 },
+].map(item => sampleComponent({
+  id: `case-${item.slug}`, slug: item.slug, manufacturer: item.manufacturer,
+  name: item.name, category: "case",
+  description: "Clear-sided showcase enclosure for a visible custom PC assembly. Illustrative preview with the side panel removed.",
+  dimensionsMm: { width: item.width, height: item.height, depth: item.depth },
+  compatibility: { caseType: "Mid Tower", supportedMotherboardFormFactors: ["ATX", "Micro-ATX", "Mini-ITX"] },
+  mounting: { standard: "Showcase tower", mountingPositions: ["Motherboard tray", "PSU bay", "Fan mounts"] },
+  price: [item.price, item.price + 30],
+  keywords: ["clear", "tempered glass", "showcase", "open side"],
+  importantSpecifications: ["Tempered-glass showcase", "Open-side assembly preview", "ATX tower"],
+}));
+
 const rawComponents: PcComponentInput[] = [
+  ...showcaseCases,
   sampleComponent({
     id: "cpu-amd-7800x3d",
     slug: "amd-ryzen-7-7800x3d",

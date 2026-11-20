@@ -11,6 +11,7 @@ import {
 } from "@/lib/commerce/currency";
 import type { PcComponent } from "@/lib/compatibility/component-schema";
 import { evaluateCompatibility } from "@/lib/compatibility/evaluate-compatibility";
+import { useBuildStore } from "@/store/use-build-store";
 
 interface ProductCardProps {
   component: PcComponent;
@@ -22,6 +23,11 @@ function ProductCardComponent({ component, installed, currency }: ProductCardPro
   const status = evaluateCompatibility(component, installed);
   const price = component.commerce.offlineEstimatedPriceMin;
   const amazonUrl = getAmazonProductUrl(component, currency);
+  const add = useBuildStore((state) => state.addComponent);
+  const remove = useBuildStore((state) => state.removeComponent);
+  const added = installed.some((item) => item.id === component.id);
+  const replaces = installed.some((item) => item.category === component.category ||
+    (["aio", "cpu-cooler"].includes(component.category) && ["aio", "cpu-cooler"].includes(item.category)));
 
   return (
     <article className="product-card">
@@ -67,6 +73,11 @@ function ProductCardComponent({ component, installed, currency }: ProductCardPro
             {status === "compatible" ? "Compatible so far" : "Conflict"}
           </span>
         </div>
+        <button type="button" className="part-add-button"
+          aria-label={`${added ? "Remove" : "Add"} ${component.manufacturer} ${component.name}`}
+          onClick={() => added ? remove(component.id) : add(component)}>
+          {added ? "Added · Remove" : replaces ? "Replace in build" : "+ Add to build"}
+        </button>
       </div>
     </article>
   );

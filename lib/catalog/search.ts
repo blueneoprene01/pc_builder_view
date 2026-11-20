@@ -94,6 +94,8 @@ export function sortCatalog(components: readonly PcComponent[]) {
     if (categoryDifference) return categoryDifference;
 
     if (left.category === "case" && right.category === "case") {
+      const glassPriority = Number(right.search.keywords.includes("showcase")) - Number(left.search.keywords.includes("showcase"));
+      if (glassPriority) return glassPriority;
       const caseTypeDifference =
         (caseTypeOrder.get(left.compatibility.caseType ?? "Mid Tower") ?? Number.MAX_SAFE_INTEGER) -
         (caseTypeOrder.get(right.compatibility.caseType ?? "Mid Tower") ?? Number.MAX_SAFE_INTEGER);

@@ -10,6 +10,7 @@ import { BuildSummary } from "@/components/ui/BuildSummary";
 import { PerformanceHud } from "@/components/ui/PerformanceHud";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { CustomCursor } from "@/components/ui/CustomCursor";
+import { AssemblyStatus } from "@/components/ui/AssemblyStatus";
 import { WebMcpBridge } from "@/components/WebMcpBridge";
 import { useSceneStore } from "@/store/use-scene-store";
 import { useCatalogStore } from "@/store/use-catalog-store";
@@ -106,6 +107,7 @@ export function BuildWorkspace() {
       </motion.div>
 
       {hasCatalogOpened ? <ComponentBrowser /> : null}
+      <AssemblyStatus />
 
       <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-stretch gap-3 p-4 sm:flex-row sm:items-end sm:justify-between sm:p-8">
         <motion.button

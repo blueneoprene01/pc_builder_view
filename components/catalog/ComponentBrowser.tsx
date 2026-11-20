@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { CatalogFilters } from "@/components/catalog/CatalogFilters";
 import { CategoryGrid } from "@/components/catalog/CategoryGrid";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { BuildSummary } from "@/components/ui/BuildSummary";
 import { filterCatalog, searchCatalog, sortCatalog } from "@/lib/catalog/search";
 import {
   getCurrencyLabel,
@@ -165,6 +166,7 @@ export function ComponentBrowser() {
               </ReactLenis>
             </div>
           </div>
+          <div className="catalog-live-total"><BuildSummary /></div>
         </motion.section>
       ) : null}
     </AnimatePresence>
