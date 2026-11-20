@@ -3,7 +3,12 @@ import Fuse from "fuse.js";
 import { componentCatalog } from "@/data/components";
 import type { PcComponent } from "@/lib/compatibility/component-schema";
 import { evaluateCompatibility, type CompatibilityStatus } from "@/lib/compatibility/evaluate-compatibility";
-import type { ComponentCategory } from "@/types/components";
+import {
+  componentCategories,
+  pcCaseTypes,
+  type ComponentCategory,
+  type PcCaseType,
+} from "@/types/components";
 
 export type PriceBand = "all" | "under-100" | "100-250" | "250-500" | "500-plus";
 
@@ -12,6 +17,7 @@ export interface CatalogFilters {
   priceBand: PriceBand;
   compatibility: "all" | CompatibilityStatus;
   category: "all" | ComponentCategory;
+  caseType: "all" | PcCaseType;
 }
 
 const fuse = new Fuse(componentCatalog, {
@@ -26,6 +32,7 @@ const fuse = new Fuse(componentCatalog, {
     { name: "compatibility.socket", weight: 1.2 },
     { name: "compatibility.chipsets", weight: 1.2 },
     { name: "compatibility.memoryType", weight: 1.1 },
+    { name: "compatibility.caseType", weight: 1.1 },
     { name: "compatibility.interfaces", weight: 0.8 },
     { name: "search.aliases", weight: 1.1 },
     { name: "search.keywords", weight: 1 },
@@ -63,6 +70,7 @@ export function filterCatalog(
 ) {
   return components.filter((component) => {
     if (filters.category !== "all" && component.category !== filters.category) return false;
+    if (filters.caseType !== "all" && component.compatibility.caseType !== filters.caseType) return false;
     if (filters.manufacturer !== "all" && component.manufacturer !== filters.manufacturer) return false;
     if (!matchesPriceBand(component, filters.priceBand)) return false;
     if (
@@ -72,6 +80,27 @@ export function filterCatalog(
       return false;
     }
     return true;
+  });
+}
+
+const categoryOrder = new Map(componentCategories.map((category, index) => [category, index]));
+const caseTypeOrder = new Map(pcCaseTypes.map((caseType, index) => [caseType, index]));
+
+export function sortCatalog(components: readonly PcComponent[]) {
+  return [...components].sort((left, right) => {
+    const categoryDifference =
+      (categoryOrder.get(left.category) ?? Number.MAX_SAFE_INTEGER) -
+      (categoryOrder.get(right.category) ?? Number.MAX_SAFE_INTEGER);
+    if (categoryDifference) return categoryDifference;
+
+    if (left.category === "case" && right.category === "case") {
+      const caseTypeDifference =
+        (caseTypeOrder.get(left.compatibility.caseType ?? "Mid Tower") ?? Number.MAX_SAFE_INTEGER) -
+        (caseTypeOrder.get(right.compatibility.caseType ?? "Mid Tower") ?? Number.MAX_SAFE_INTEGER);
+      if (caseTypeDifference) return caseTypeDifference;
+    }
+
+    return `${left.manufacturer} ${left.name}`.localeCompare(`${right.manufacturer} ${right.name}`);
   });
 }
 

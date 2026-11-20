@@ -5,6 +5,7 @@ import {
   componentCategories,
   memoryTypes,
   motherboardFormFactors,
+  pcCaseTypes,
 } from "@/types/components";
 
 const nullablePath = z.string().min(1).nullable();
@@ -34,6 +35,7 @@ export const compatibilityMetadataSchema = z
     supportedMemoryTypes: z.array(z.enum(memoryTypes)),
     motherboardFormFactor: z.enum(motherboardFormFactors).nullable(),
     supportedMotherboardFormFactors: z.array(z.enum(motherboardFormFactors)),
+    caseType: z.enum(pcCaseTypes).nullable(),
     interfaces: z.array(z.string().min(1)),
     powerConnectors: z.array(z.string().min(1)),
     gpuLengthMm: z.number().positive().nullable(),

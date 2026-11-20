@@ -9,6 +9,7 @@ import { SceneErrorBoundary } from "@/components/three/SceneErrorBoundary";
 import { BuildSummary } from "@/components/ui/BuildSummary";
 import { PerformanceHud } from "@/components/ui/PerformanceHud";
 import { SearchBar } from "@/components/ui/SearchBar";
+import { CustomCursor } from "@/components/ui/CustomCursor";
 import { WebMcpBridge } from "@/components/WebMcpBridge";
 import { useSceneStore } from "@/store/use-scene-store";
 import { useCatalogStore } from "@/store/use-catalog-store";
@@ -42,8 +43,9 @@ export function BuildWorkspace() {
   const toggleCatalog = useCatalogStore((state) => state.toggleCatalog);
 
   return (
-    <main className="relative h-dvh min-h-[36rem] w-full overflow-hidden bg-[#07080a] text-white">
+    <main className={`relative h-dvh min-h-[36rem] w-full overflow-hidden bg-[#07080a] text-white ${isCatalogOpen ? "catalog-is-open" : ""}`}>
       <WebMcpBridge />
+      <CustomCursor />
       <div className="workspace-glow" aria-hidden="true" />
 
       <SceneErrorBoundary>

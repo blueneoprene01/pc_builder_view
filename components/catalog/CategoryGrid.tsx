@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { Layers3 } from "lucide-react";
 import { motion } from "motion/react";
 
 import { CategoryIcon } from "@/components/catalog/CategoryIcon";
@@ -8,52 +8,72 @@ import { componentCatalog } from "@/data/components";
 import type { ComponentCategory } from "@/types/components";
 
 const categoryOrder: Array<{ category: ComponentCategory; label: string }> = [
-  { category: "cpu", label: "CPU" },
-  { category: "gpu", label: "GPU" },
-  { category: "motherboard", label: "Motherboard" },
-  { category: "memory", label: "RAM" },
+  { category: "case", label: "Cases" },
+  { category: "motherboard", label: "Boards" },
+  { category: "cpu", label: "CPUs" },
+  { category: "gpu", label: "GPUs" },
+  { category: "memory", label: "Memory" },
   { category: "storage", label: "Storage" },
-  { category: "cpu-cooler", label: "Cooler" },
-  { category: "aio", label: "AIO" },
-  { category: "power-supply", label: "PSU" },
-  { category: "case", label: "Case" },
+  { category: "power-supply", label: "PSUs" },
+  { category: "cpu-cooler", label: "Coolers" },
+  { category: "aio", label: "AIOs" },
   { category: "case-fan", label: "Fans" },
   { category: "cable", label: "Cables" },
 ];
 
-interface CategoryGridProps {
-  onSelect: (category: ComponentCategory) => void;
+const categoryCounts = new Map<ComponentCategory, number>();
+for (const component of componentCatalog) {
+  categoryCounts.set(component.category, (categoryCounts.get(component.category) ?? 0) + 1);
 }
 
-export function CategoryGrid({ onSelect }: CategoryGridProps) {
+interface CategoryGridProps {
+  selected: ComponentCategory | null;
+  onSelect: (category: ComponentCategory) => void;
+  onShowAll: () => void;
+}
+
+export function CategoryGrid({ selected, onSelect, onShowAll }: CategoryGridProps) {
   return (
-    <div className="category-grid">
-      {categoryOrder.map(({ category, label }, index) => {
-        const count = componentCatalog.filter((component) => component.category === category).length;
+    <nav className="category-rail" aria-label="Component categories">
+      <p className="category-rail-label">Component types</p>
+      <motion.button
+        type="button"
+        onClick={onShowAll}
+        whileTap={{ scale: 0.97 }}
+        className={`category-rail-item ${selected === null ? "active" : ""}`}
+        aria-pressed={selected === null}
+      >
+        <span className="category-rail-icon">
+          <Layers3 aria-hidden="true" className="size-4" />
+        </span>
+        <span className="min-w-0 flex-1 text-left">
+          <span>All parts</span>
+          <small>{componentCatalog.length}</small>
+        </span>
+      </motion.button>
+
+      {categoryOrder.map(({ category, label }) => {
+        const count = categoryCounts.get(category) ?? 0;
+        const isActive = selected === category;
         return (
           <motion.button
             key={category}
             type="button"
             onClick={() => onSelect(category)}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, delay: index * 0.025 }}
-            whileHover={{ y: -2 }}
-            className="category-card"
+            whileTap={{ scale: 0.97 }}
+            className={`category-rail-item ${isActive ? "active" : ""}`}
+            aria-pressed={isActive}
           >
-            <span className="category-icon-shell">
-              <CategoryIcon category={category} className="size-6" />
+            <span className="category-rail-icon">
+              <CategoryIcon category={category} className="size-4" />
             </span>
             <span className="min-w-0 flex-1 text-left">
-              <span className="block text-[0.9375rem] font-medium text-white/88">{label}</span>
-              <span className="mt-0.5 block text-xs text-white/36">
-                {count === 0 ? "Coming soon" : `${count} sample${count === 1 ? "" : "s"}`}
-              </span>
+              <span>{label}</span>
+              <small>{count}</small>
             </span>
-            <ChevronRight aria-hidden="true" className="size-4 text-white/24" />
           </motion.button>
         );
       })}
-    </div>
+    </nav>
   );
 }

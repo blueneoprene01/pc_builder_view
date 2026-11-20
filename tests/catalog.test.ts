@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { componentCatalog } from "@/data/components";
 import { filterCatalog, searchCatalog } from "@/lib/catalog/search";
+import { formatUsdEstimate, getAmazonProductUrl } from "@/lib/commerce/currency";
 import { pcComponentCatalogSchema, pcComponentSchema } from "@/lib/compatibility/component-schema";
 import { evaluateCompatibility } from "@/lib/compatibility/evaluate-compatibility";
+import { componentCategories, pcCaseTypes } from "@/types/components";
 
 describe("component catalog", () => {
   it("validates every seeded component", () => {
-    expect(pcComponentCatalogSchema.parse(componentCatalog)).toHaveLength(24);
+    expect(pcComponentCatalogSchema.parse(componentCatalog)).toHaveLength(29);
   });
 
   it("contains the required sample depth", () => {
@@ -23,6 +25,12 @@ describe("component catalog", () => {
     expect(count("cpu-cooler")).toBeGreaterThanOrEqual(2);
     expect(count("storage")).toBeGreaterThanOrEqual(2);
     expect(count("case-fan")).toBeGreaterThanOrEqual(2);
+    expect(componentCategories.every((category) => count(category) > 0)).toBe(true);
+    expect(
+      pcCaseTypes.every((caseType) =>
+        componentCatalog.some((component) => component.compatibility.caseType === caseType),
+      ),
+    ).toBe(true);
   });
 
   it("keeps all seeded commerce information explicitly non-live", () => {
@@ -30,7 +38,7 @@ describe("component catalog", () => {
       expect(component.commerce.isDevelopmentData).toBe(true);
       expect(component.commerce.amazonPrice).toBeNull();
       expect(component.commerce.amazonAsin).toBeNull();
-      expect(component.commerce.amazonUrl).toBeNull();
+      expect(component.commerce.amazonUrl).toMatch(/^https:\/\/www\.amazon\.com\//);
     }
   });
 
@@ -49,6 +57,7 @@ describe("component catalog", () => {
         manufacturer: "Corsair",
         priceBand: "under-100",
         compatibility: "all",
+        caseType: "all",
       },
       [],
     );
@@ -56,6 +65,15 @@ describe("component catalog", () => {
     expect(results.map((component) => component.slug)).toEqual([
       "corsair-vengeance-32gb-ddr5-6000-cl30",
     ]);
+  });
+
+  it("formats supported currencies and routes Amazon links by storefront", () => {
+    const component = componentCatalog[0];
+    expect(formatUsdEstimate(100, "USD")).toBe("$100");
+    expect(formatUsdEstimate(100, "INR")).toContain("8,300");
+    expect(formatUsdEstimate(100, "CAD")).toContain("135");
+    expect(getAmazonProductUrl(component, "INR")).toContain("amazon.in");
+    expect(getAmazonProductUrl(component, "CAD")).toContain("amazon.ca");
   });
 
   it("detects a CPU and motherboard socket conflict", () => {

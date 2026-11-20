@@ -24,6 +24,11 @@ type SampleComponentInput = Pick<
 
 const PRICE_SNAPSHOT = "2026-09-01T00:00:00.000Z";
 
+function amazonSearchUrl(manufacturer: string, name: string) {
+  const query = encodeURIComponent(`${manufacturer} ${name}`);
+  return `https://www.amazon.com/s?k=${query}`;
+}
+
 function sampleComponent(input: SampleComponentInput): PcComponentInput {
   return {
     id: input.id,
@@ -53,6 +58,7 @@ function sampleComponent(input: SampleComponentInput): PcComponentInput {
       motherboardFormFactor: input.compatibility?.motherboardFormFactor ?? null,
       supportedMotherboardFormFactors:
         input.compatibility?.supportedMotherboardFormFactors ?? [],
+      caseType: input.compatibility?.caseType ?? null,
       interfaces: input.compatibility?.interfaces ?? [],
       powerConnectors: input.compatibility?.powerConnectors ?? [],
       gpuLengthMm: input.compatibility?.gpuLengthMm ?? null,
@@ -72,7 +78,7 @@ function sampleComponent(input: SampleComponentInput): PcComponentInput {
       isDevelopmentData: true,
       currency: "USD",
       amazonAsin: null,
-      amazonUrl: null,
+      amazonUrl: amazonSearchUrl(input.manufacturer, input.name),
       amazonPrice: null,
       amazonAvailability: "unknown",
       offlineEstimatedPriceMin: input.price[0],
@@ -292,7 +298,7 @@ const rawComponents: PcComponentInput[] = [
     category: "case",
     description: "Airflow-focused mid-tower case with a wood-slat front and flexible internal layout.",
     dimensionsMm: { width: 215, height: 469, depth: 447 },
-    compatibility: { supportedMotherboardFormFactors: ["ATX", "Micro-ATX", "Mini-ITX"], maxGpuLengthMm: 355 },
+    compatibility: { caseType: "Mid Tower", supportedMotherboardFormFactors: ["ATX", "Micro-ATX", "Mini-ITX"], maxGpuLengthMm: 355 },
     mounting: { standard: "ATX mid-tower", mountingPositions: ["Front radiator", "Top radiator", "Rear fan"] },
     price: [139, 159],
     aliases: ["Fractal North"],
@@ -307,7 +313,7 @@ const rawComponents: PcComponentInput[] = [
     category: "case",
     description: "Spacious airflow-oriented mid-tower with simple cable routing and broad cooling support.",
     dimensionsMm: { width: 244, height: 468, depth: 544 },
-    compatibility: { supportedMotherboardFormFactors: ["E-ATX", "ATX", "Micro-ATX", "Mini-ITX"], maxGpuLengthMm: 410 },
+    compatibility: { caseType: "Mid Tower", supportedMotherboardFormFactors: ["E-ATX", "ATX", "Micro-ATX", "Mini-ITX"], maxGpuLengthMm: 410 },
     mounting: { standard: "ATX mid-tower", mountingPositions: ["Front radiator", "Top radiator", "Rear fan"] },
     price: [129, 149],
     aliases: ["H7 Flow 2024"],
@@ -322,12 +328,57 @@ const rawComponents: PcComponentInput[] = [
     category: "case",
     description: "Compact ATX mid-tower with a high-airflow front panel and dedicated cable channel.",
     dimensionsMm: { width: 230, height: 466, depth: 453 },
-    compatibility: { supportedMotherboardFormFactors: ["ATX", "Micro-ATX", "Mini-ITX"], maxGpuLengthMm: 360 },
+    compatibility: { caseType: "Mid Tower", supportedMotherboardFormFactors: ["ATX", "Micro-ATX", "Mini-ITX"], maxGpuLengthMm: 360 },
     mounting: { standard: "ATX mid-tower", mountingPositions: ["Front radiator", "Top radiator", "Rear fan"] },
     price: [94, 119],
     aliases: ["4000D"],
     keywords: ["ATX", "mid tower", "airflow", "cable management"],
     importantSpecifications: ["ATX mid-tower", "360 mm GPU clearance", "Front: up to 360 mm radiator"],
+  }),
+  sampleComponent({
+    id: "case-corsair-7000d",
+    slug: "corsair-7000d-airflow",
+    manufacturer: "Corsair",
+    name: "7000D Airflow",
+    category: "case",
+    description: "Full-tower airflow chassis with expansive radiator support and room for enthusiast hardware.",
+    dimensionsMm: { width: 248, height: 600, depth: 550 },
+    compatibility: { caseType: "Full Tower", supportedMotherboardFormFactors: ["E-ATX", "ATX", "Micro-ATX", "Mini-ITX"], maxGpuLengthMm: 330 },
+    mounting: { standard: "ATX full-tower", mountingPositions: ["Front radiator", "Top radiator", "Side radiator", "Rear fan"] },
+    price: [249, 289],
+    aliases: ["7000D"],
+    keywords: ["E-ATX", "full tower", "airflow", "480mm radiator"],
+    importantSpecifications: ["E-ATX full-tower", "330 mm GPU clearance", "Up to 480 mm radiator"],
+  }),
+  sampleComponent({
+    id: "case-asus-ap201",
+    slug: "asus-prime-ap201",
+    manufacturer: "ASUS",
+    name: "Prime AP201",
+    category: "case",
+    description: "Compact mesh Micro-ATX case with unusually broad cooling and full-size component support.",
+    dimensionsMm: { width: 205, height: 350, depth: 460 },
+    compatibility: { caseType: "Micro Tower", supportedMotherboardFormFactors: ["Micro-ATX", "Mini-ITX"], maxGpuLengthMm: 338 },
+    mounting: { standard: "Micro-ATX tower", mountingPositions: ["Top radiator", "Rear fan", "Bottom fans"] },
+    price: [79, 99],
+    aliases: ["AP201"],
+    keywords: ["Micro-ATX", "micro tower", "mesh", "compact"],
+    importantSpecifications: ["Micro-ATX tower", "338 mm GPU clearance", "Top: up to 360 mm radiator"],
+  }),
+  sampleComponent({
+    id: "case-coolermaster-nr200p-v3",
+    slug: "cooler-master-nr200p-v3",
+    manufacturer: "Cooler Master",
+    name: "NR200P V3",
+    category: "case",
+    description: "Small-form-factor Mini-ITX chassis designed for powerful vertical-GPU builds.",
+    dimensionsMm: { width: 185, height: 292, depth: 378.2 },
+    compatibility: { caseType: "Small Form Factor", supportedMotherboardFormFactors: ["Mini-ITX"], maxGpuLengthMm: 361.5 },
+    mounting: { standard: "Mini-ITX SFF", mountingPositions: ["Top radiator", "Bottom fan", "Vertical GPU"] },
+    price: [169, 199],
+    aliases: ["NR200P"],
+    keywords: ["Mini-ITX", "SFF", "small form factor", "vertical GPU"],
+    importantSpecifications: ["18.6 L Mini-ITX", "361.5 mm GPU clearance", "Top: up to 280 mm radiator"],
   }),
 
   sampleComponent({
@@ -413,6 +464,23 @@ const rawComponents: PcComponentInput[] = [
   }),
 
   sampleComponent({
+    id: "aio-arctic-liquid-freezer-iii-360",
+    slug: "arctic-liquid-freezer-iii-360",
+    manufacturer: "ARCTIC",
+    name: "Liquid Freezer III 360",
+    category: "aio",
+    description: "High-capacity 360 mm all-in-one liquid cooler with three PWM radiator fans.",
+    dimensionsMm: { width: 120, height: 65.5, depth: 398 },
+    power: { typicalWatts: 8.5 },
+    compatibility: { supportedSockets: ["AM5", "AM4", "LGA1700", "LGA1851"] },
+    mounting: { standard: "360 mm AIO", radiatorSizeMm: 360, fanSizeMm: 120, mountingPositions: ["Case 360 mm radiator mount"] },
+    price: [129, 149],
+    aliases: ["Liquid Freezer 3"],
+    keywords: ["AIO", "liquid cooler", "360mm", "AM5", "LGA1700"],
+    importantSpecifications: ["360 mm radiator", "3 × 120 mm PWM fans", "AM5 / LGA1700"],
+  }),
+
+  sampleComponent({
     id: "ssd-samsung-990pro-2tb",
     slug: "samsung-990-pro-2tb",
     manufacturer: "Samsung",
@@ -476,6 +544,21 @@ const rawComponents: PcComponentInput[] = [
     aliases: ["P12 PST 5 pack"],
     keywords: ["120mm", "PWM", "case fan", "five pack", "daisy chain"],
     importantSpecifications: ["5 × 120 mm fans", "200–1800 RPM", "PWM Sharing Technology"],
+  }),
+  sampleComponent({
+    id: "cable-cablemod-pro-modmesh-12vhpwr",
+    slug: "cablemod-pro-modmesh-12vhpwr-extension-kit",
+    manufacturer: "CableMod",
+    name: "Pro ModMesh 12VHPWR Extension Kit",
+    category: "cable",
+    description: "Sleeved power-supply extension set for clean cable routing and modern GPU power delivery.",
+    dimensionsMm: { width: 35, height: 18, depth: 450 },
+    compatibility: { interfaces: ["24-pin ATX", "EPS", "12VHPWR"] },
+    mounting: { standard: "PSU cable extension", mountingPositions: ["Motherboard power", "CPU power", "GPU power"] },
+    price: [49, 69],
+    aliases: ["ModMesh extension kit"],
+    keywords: ["cable extensions", "12VHPWR", "sleeved", "ATX", "GPU cable"],
+    importantSpecifications: ["12VHPWR GPU extension", "Sleeved ModMesh cable", "ATX / EPS extensions"],
   }),
 ];
 

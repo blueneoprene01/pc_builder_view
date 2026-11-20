@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
 :root {
   --background: #07080a;
@@ -601,5 +602,361 @@ button.catalog-icon-button:hover {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Right-side component library */
+.component-browser {
+  top: 6.25rem;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  left: auto;
+  width: min(42rem, calc(100vw - 3rem));
+  height: auto;
+  min-width: 36rem;
+  min-height: 28rem;
+  transform-origin: top right;
+  border-radius: 1.5rem;
+}
+
+.catalog-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.currency-control select,
+.catalog-filter select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, rgba(255, 255, 255, 0.45) 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.45) 50%, transparent 50%);
+  background-position:
+    calc(100% - 0.8rem) calc(50% - 2px),
+    calc(100% - 0.55rem) calc(50% - 2px);
+  background-repeat: no-repeat;
+  background-size: 4px 4px, 4px 4px;
+}
+
+.currency-control select {
+  height: 2.35rem;
+  min-width: 6.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0.8rem;
+  outline: 0;
+  color: rgba(255, 255, 255, 0.72);
+  background-color: rgba(255, 255, 255, 0.04);
+  padding: 0 1.65rem 0 0.7rem;
+  font-size: 0.75rem;
+}
+
+.currency-control select:focus-visible {
+  border-color: rgba(255, 255, 255, 0.28);
+  outline: 2px solid rgba(255, 255, 255, 0.1);
+  outline-offset: 2px;
+}
+
+.catalog-dev-note {
+  font-size: 0.75rem;
+  line-height: 1.15rem;
+}
+
+.catalog-sidebar-layout {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: 8.75rem minmax(0, 1fr);
+}
+
+.category-rail {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.8rem 0.55rem 1rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.065);
+  scrollbar-color: rgba(255, 255, 255, 0.13) transparent;
+  scrollbar-width: thin;
+}
+
+.category-rail-label {
+  margin: 0 0.4rem 0.55rem;
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.category-rail-item {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.8rem;
+  color: rgba(255, 255, 255, 0.56);
+  background: transparent;
+  padding: 0.35rem 0.45rem;
+  font-size: 0.8125rem;
+  font-weight: 560;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+.category-rail-item + .category-rail-item {
+  margin-top: 0.18rem;
+}
+
+.category-rail-item:hover {
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.category-rail-item.active {
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.065);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.category-rail-item small {
+  display: block;
+  margin-top: 0.05rem;
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.category-rail-icon {
+  display: grid;
+  width: 1.9rem;
+  height: 1.9rem;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.category-rail-item.active .category-rail-icon {
+  border-color: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.catalog-product-pane {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.catalog-filter-row {
+  padding: 0.65rem 0.85rem 0.75rem;
+}
+
+.catalog-filter {
+  min-width: 7.7rem;
+}
+
+.catalog-inline-search {
+  margin: 0.8rem 0.85rem 0;
+}
+
+.catalog-scroll-region.lenis {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.catalog-scroll-region.lenis > div {
+  min-height: 100%;
+}
+
+.product-grid-wrap {
+  padding: 0.75rem 0.85rem 1rem;
+}
+
+.product-grid {
+  grid-template-columns: 1fr;
+}
+
+.product-card {
+  align-items: stretch;
+}
+
+.product-thumbnail {
+  width: 5rem;
+  min-height: 7.65rem;
+}
+
+.product-price-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.product-price-link:hover {
+  color: white;
+}
+
+.product-price-link:focus-visible {
+  border-radius: 0.3rem;
+  outline: 2px solid rgba(255, 255, 255, 0.78);
+  outline-offset: 3px;
+}
+
+.product-case-type {
+  display: inline-flex;
+  margin-top: 0.45rem;
+  border: 1px solid rgba(151, 176, 219, 0.14);
+  border-radius: 999px;
+  color: rgba(179, 199, 231, 0.68);
+  background: rgba(102, 134, 188, 0.055);
+  padding: 0.18rem 0.45rem;
+  font-size: 0.6875rem;
+}
+
+/* Lightweight cursor treatment for precise pointers only. */
+.custom-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.custom-cursor-ready body,
+  html.custom-cursor-ready a,
+  html.custom-cursor-ready button,
+  html.custom-cursor-ready input,
+  html.custom-cursor-ready select {
+    cursor: none;
+  }
+
+  .custom-cursor {
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .custom-cursor-ring,
+  .custom-cursor-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  .custom-cursor-ring {
+    width: 2rem;
+    height: 2rem;
+    margin: -1rem 0 0 -1rem;
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    background: rgba(255, 255, 255, 0.025);
+    box-shadow: 0 0 24px rgba(173, 194, 230, 0.16);
+    backdrop-filter: invert(7%);
+  }
+
+  .custom-cursor-dot {
+    width: 0.3rem;
+    height: 0.3rem;
+    margin: -0.15rem 0 0 -0.15rem;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
+  }
+}
+
+@media (max-width: 760px) {
+  .component-browser {
+    top: 5.5rem;
+    right: 0.8rem;
+    bottom: 0.8rem;
+    left: 0.8rem;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 24rem;
+  }
+
+  .catalog-sidebar-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .category-rail {
+    display: flex;
+    min-height: auto;
+    flex: 0 0 auto;
+    gap: 0.3rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.6rem 0.7rem;
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+    scrollbar-width: none;
+  }
+
+  .category-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .category-rail-label {
+    display: none;
+  }
+
+  .category-rail-item {
+    width: auto;
+    min-width: max-content;
+    min-height: 2.4rem;
+    flex: 0 0 auto;
+    padding-right: 0.65rem;
+  }
+
+  .category-rail-item + .category-rail-item {
+    margin-top: 0;
+  }
+
+  .category-rail-item small {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .component-browser {
+    top: 4.85rem;
+  }
+
+  .catalog-header {
+    min-height: 4rem;
+    padding-left: 0.8rem;
+    padding-right: 0.7rem;
+  }
+
+  .catalog-header .catalog-icon-button.pointer-events-none {
+    display: none;
+  }
+
+  .currency-control select {
+    min-width: 5.9rem;
+  }
+
+  .catalog-dev-note {
+    padding-inline: 0.85rem;
+  }
+
+  .catalog-filter {
+    min-width: 7.4rem;
+  }
+
+  .product-thumbnail {
+    width: 4.35rem;
   }
 }

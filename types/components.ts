@@ -31,6 +31,14 @@ export const componentCategoryLabels: Record<ComponentCategory, string> = {
 export const motherboardFormFactors = ["E-ATX", "ATX", "Micro-ATX", "Mini-ITX"] as const;
 export type MotherboardFormFactor = (typeof motherboardFormFactors)[number];
 
+export const pcCaseTypes = [
+  "Full Tower",
+  "Mid Tower",
+  "Micro Tower",
+  "Small Form Factor",
+] as const;
+export type PcCaseType = (typeof pcCaseTypes)[number];
+
 export const memoryTypes = ["DDR4", "DDR5"] as const;
 export type MemoryType = (typeof memoryTypes)[number];
 

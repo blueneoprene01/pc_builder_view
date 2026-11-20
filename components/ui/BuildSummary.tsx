@@ -2,16 +2,13 @@
 
 import { memo, useMemo } from "react";
 
+import { formatUsdEstimate } from "@/lib/commerce/currency";
 import { useBuildStore } from "@/store/use-build-store";
-
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
+import { useCatalogStore } from "@/store/use-catalog-store";
 
 function BuildSummaryComponent() {
   const components = useBuildStore((state) => state.components);
+  const currency = useCatalogStore((state) => state.currency);
 
   const summary = useMemo(
     () =>
@@ -39,7 +36,7 @@ function BuildSummaryComponent() {
         </div>
         <div className="px-4">
           <dt className="summary-label">Est. price</dt>
-          <dd className="summary-value">{currency.format(summary.estimatedPrice)}</dd>
+          <dd className="summary-value">{formatUsdEstimate(summary.estimatedPrice, currency)}</dd>
         </div>
         <div className="pl-4">
           <dt className="summary-label">Est. power</dt>
