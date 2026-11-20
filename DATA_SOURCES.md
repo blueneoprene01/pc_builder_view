@@ -6,3 +6,16 @@ The 54 added cable entries are **development configuration previews** of named c
 
 All displayed prices are offline development estimates. Amazon links are product searches, not verified listings or live prices. Currency conversions are indicative. When a source lacks a dimension, the application uses an explicitly flagged illustrative measurement for the 3D preview. The 3D assembly is a brand-neutral procedural visualization and does not claim to reproduce the exact geometry, materials, or branding of every catalog product. Exact counterpart fidelity requires licensed product-specific CAD or photogrammetry assets, verified dimensions, and LODs.
 
+## Product-specific 3D asset audit (2026-11-21)
+
+The catalog currently has 605 entries and **zero verified, local 1:1 models**. Every `modelUrls` field remains null; `public/models` contains no product geometry. The current scene uses reusable procedural assemblies. The CPU package, socket, board, RAM slots, PCIe connector and storage mount now share explicit mounting coordinates; GPU length and fan count adapt to catalog specifications where present. These are visual previews, not digital twins.
+
+Spot checks found model availability but no complete, reusable asset set for the roster:
+
+- A [Sketchfab Ryzen 7 7800X3D download](https://sketchfab.com/3d-models/amd-ryzen-7-7800x3d-209c4aada00e4b1790d8d274bac98779) is CC BY, but its author notes that the height might be inaccurate. It fails the 1:1 dimensional requirement.
+- A [CGTrader RTX 4070 Founders Edition model](https://www.cgtrader.com/3d-models/electronics/computer/nvidia-geforce-rtx-4070-founders-edition-gaming-video-card) is a paid model. Listing a model does not establish dimensional accuracy, a usable web license, or coverage of every GPU SKU.
+- [3Dfindit manufacturer catalogs](https://www.3dfindit.com/en/cad-bim-library/manufacturer/cases/lian-li?path=lian_li) offer a possible route to case CAD, subject to per-model license and redistribution checks.
+- [Sketchfab download guidance](https://sketchfab.com/developers/download-api/guidelines) requires respecting each model's license and attribution. Noncommercial or no-derivatives models are unsuitable for this product without separate permission.
+
+Before setting a product's `modelUrls.glb`, verify the exact SKU and revision, creator and redistribution rights, dimensional scale in millimeters, axis orientation, pivot and mounting anchors, texture rights, and browser performance. Keep source attribution with the asset. Do not label a model 1:1 merely because its thumbnail resembles the product.
+
