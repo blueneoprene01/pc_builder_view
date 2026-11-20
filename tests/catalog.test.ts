@@ -9,7 +9,8 @@ import { componentCategories, pcCaseTypes } from "@/types/components";
 
 describe("component catalog", () => {
   it("validates every seeded component", () => {
-    expect(pcComponentCatalogSchema.parse(componentCatalog)).toHaveLength(39);
+    expect(pcComponentCatalogSchema.parse(componentCatalog)).toHaveLength(605);
+    expect(new Set(componentCatalog.map(component => component.id)).size).toBe(componentCatalog.length);
   });
 
   it("contains the required sample depth", () => {
@@ -25,7 +26,7 @@ describe("component catalog", () => {
     expect(count("cpu-cooler")).toBeGreaterThanOrEqual(2);
     expect(count("storage")).toBeGreaterThanOrEqual(2);
     expect(count("case-fan")).toBeGreaterThanOrEqual(2);
-    expect(componentCategories.every((category) => count(category) > 0)).toBe(true);
+    expect(componentCategories.every((category) => count(category) === 55)).toBe(true);
     expect(
       pcCaseTypes.every((caseType) =>
         componentCatalog.some((component) => component.compatibility.caseType === caseType),

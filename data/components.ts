@@ -2,6 +2,7 @@ import {
   pcComponentCatalogSchema,
   type PcComponentInput,
 } from "@/lib/compatibility/component-schema";
+import sourcedProducts from "./sourced-products.json";
 
 type SampleComponentInput = Pick<
   PcComponentInput,
@@ -20,6 +21,8 @@ type SampleComponentInput = Pick<
   aliases?: string[];
   keywords: string[];
   importantSpecifications: string[];
+  sourceUrl?: string | null;
+  dimensionsEstimated?: boolean;
 };
 
 const PRICE_SNAPSHOT = "2026-09-01T00:00:00.000Z";
@@ -37,6 +40,8 @@ function sampleComponent(input: SampleComponentInput): PcComponentInput {
     name: input.name,
     category: input.category,
     description: input.description,
+    sourceUrl: input.sourceUrl ?? null,
+    dimensionsEstimated: input.dimensionsEstimated ?? false,
     thumbnail: {
       src: null,
       alt: `${input.manufacturer} ${input.name} placeholder thumbnail`,
@@ -586,4 +591,137 @@ const rawComponents: PcComponentInput[] = [
   }),
 ];
 
-export const componentCatalog = pcComponentCatalogSchema.parse(rawComponents);
+type SourcedProduct = {
+  id: string;
+  manufacturer: string;
+  name: string;
+  specs: Record<string, unknown>;
+  sourceUrl: string;
+};
+
+function numberOr(value: unknown, fallback: number): number {
+  return typeof value === "number" && value > 0 ? value : fallback;
+}
+
+function stringOr(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.length > 0 ? value : fallback;
+}
+
+const makerNames: Record<string, string> = {
+  asus: "ASUS", asrock: "ASRock", gigabyte: "Gigabyte", deepcool: "DeepCool",
+  montech: "Montech", silverstone: "SilverStone", seasonic: "Seasonic",
+  "g.skill": "G.Skill", corsair: "Corsair", "cooler master": "Cooler Master",
+};
+
+function sourcedComponent(category: PcComponentInput["category"], row: SourcedProduct): PcComponentInput {
+  const s = row.specs;
+  const manufacturer = makerNames[row.manufacturer.toLowerCase()] ?? row.manufacturer;
+  const sourceDimensions = s.dimensionsMm as Record<string, unknown> | undefined;
+  const dimensionsEstimated = !sourceDimensions || !["width", "height", "depth"].every(key => typeof sourceDimensions[key] === "number" && sourceDimensions[key] > 0);
+  const defaults: Record<PcComponentInput["category"], [number, number, number]> = {
+    case: [245, 480, 460], motherboard: [305, 305, 35], cpu: [40, 6, 40],
+    gpu: [120, 55, 300], memory: [135, 40, 8], storage: [22, 2, 80],
+    "power-supply": [150, 86, 160], "cpu-cooler": [125, 155, 110],
+    aio: [120, 32, 360], "case-fan": [120, 25, 120], cable: [25, 16, 450],
+  };
+  const [width, height, depth] = defaults[category];
+  const formFactor = stringOr(s.formFactor, "ATX");
+  const motherboardFormFactor = formFactor === "MATX" ? "Micro-ATX" : formFactor === "MINI_ITX" ? "Mini-ITX" : formFactor === "EATX" ? "E-ATX" : "ATX";
+  const supportedForms = Array.isArray(s.supportedMotherboardFormFactors)
+    ? s.supportedMotherboardFormFactors.map(value => value === "MATX" ? "Micro-ATX" : value === "MINI_ITX" ? "Mini-ITX" : value === "EATX" ? "E-ATX" : value)
+      .filter((value): value is "E-ATX" | "ATX" | "Micro-ATX" | "Mini-ITX" => ["E-ATX", "ATX", "Micro-ATX", "Mini-ITX"].includes(String(value)))
+    : [];
+  const socket = stringOr(s.socket, "");
+  const memoryType = s.type === "DDR4" || s.type === "DDR5" ? s.type : null;
+  const gpuLength = numberOr(s.lengthMm, 300);
+  const size = numberOr(s.sizeMm, 120);
+  const radiator = numberOr(s.radiatorSizeMm, 240);
+  const watts = numberOr(s.wattage, 750);
+  const tdp = numberOr(s.tdpWatts, 0);
+  const capacityGb = numberOr(s.capacityBytes, 0) / 1e9;
+  const memoryGb = numberOr(s.moduleCapacityBytes, 0) * numberOr(s.modules, 1) / 2 ** 30;
+  const spec = category === "cpu" ? [socket, s.cores ? `${s.cores} cores` : null, tdp ? `${tdp} W TDP` : null].filter(Boolean).join(" · ")
+    : category === "gpu" ? [stringOr(s.chipset, "Graphics card"), s.vramBytes ? `${Math.round(numberOr(s.vramBytes, 0) / 2 ** 30)} GB VRAM` : null].filter(Boolean).join(" · ")
+    : category === "motherboard" ? `${motherboardFormFactor} · ${socket} · ${stringOr(s.chipset, "chipset")}`
+    : category === "memory" ? `${Math.round(memoryGb)} GB · ${memoryType} · ${numberOr(s.speedMt, 0)} MT/s`
+    : category === "storage" ? `${capacityGb / 1000 >= 1 ? `${capacityGb / 1000} TB` : `${capacityGb} GB`} · PCIe ${numberOr(s.pcieGeneration, 4)} NVMe`
+    : category === "power-supply" ? `${watts} W · ${stringOr(s.efficiencyRating, "efficiency unspecified")}`
+    : category === "case" ? `${stringOr(s.sidePanel, "Clear side")} · ${supportedForms.join(" / ") || "Motherboard fit unverified"}`
+    : category === "cpu-cooler" ? `${numberOr(s.heightMm, 155)} mm tall · air cooling`
+    : category === "aio" ? `${radiator} mm radiator · liquid cooling`
+    : `${size} mm · ${numberOr(s.quantity, 1)} fan${numberOr(s.quantity, 1) > 1 ? "s" : ""}`;
+  // Development-only price bands; these are not scraped retail prices or live Amazon offers.
+  const priceBase: Record<PcComponentInput["category"], number> = {
+    case: 110, motherboard: 170, cpu: 220, gpu: 520, memory: 105,
+    storage: 100, "power-supply": 115, "cpu-cooler": 55, aio: 135,
+    "case-fan": 25, cable: 35,
+  };
+  const price = category === "power-supply" ? Math.round(watts * 0.16)
+    : category === "storage" ? Math.round(Math.max(50, capacityGb * 0.08))
+    : category === "gpu" ? Math.round(350 + tdp * 0.55)
+    : priceBase[category];
+  const slug = `sourced-${row.id.replace(/^buildcores-/, "")}`;
+  return sampleComponent({
+    id: row.id, slug, manufacturer,
+    name: row.name.replace(new RegExp(`^${row.manufacturer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+`, "i"), ""),
+    category, sourceUrl: row.sourceUrl, dimensionsEstimated,
+    description: `${row.name}. Specifications are attributed to BuildCores OpenDB; the 3D preview and any missing physical measurements are illustrative.`,
+    dimensionsMm: {
+      width: numberOr(sourceDimensions?.width, category === "case-fan" ? size : width),
+      height: numberOr(sourceDimensions?.height, height),
+      depth: numberOr(sourceDimensions?.depth, category === "gpu" ? gpuLength : category === "power-supply" ? numberOr(s.lengthMm, depth) : category === "aio" ? radiator : category === "case-fan" ? size : depth),
+    },
+    power: { tdpWatts: tdp || null, typicalWatts: category === "case-fan" ? 2 : null },
+    compatibility: {
+      socket: socket || null,
+      supportedSockets: Array.isArray(s.supportedSockets) ? s.supportedSockets as string[] : [],
+      memoryType,
+      supportedMemoryTypes: category === "motherboard" && (s.memoryType === "DDR4" || s.memoryType === "DDR5") ? [s.memoryType] : [],
+      motherboardFormFactor: category === "motherboard" ? motherboardFormFactor : null,
+      supportedMotherboardFormFactors: supportedForms,
+      caseType: category === "case" ? (/full[- ]tower/i.test(row.name) ? "Full Tower" : /mini[- ]itx|mini tower/i.test(row.name) ? "Small Form Factor" : "Mid Tower") : null,
+      gpuLengthMm: category === "gpu" ? gpuLength : null,
+      maxGpuLengthMm: category === "case" ? numberOr(s.maxGpuLengthMm, 0) || null : null,
+      capacityWatts: category === "power-supply" ? watts : null,
+      interfaces: category === "storage" ? [`PCIe ${numberOr(s.pcieGeneration, 4)} x4`, "NVMe"] : [],
+    },
+    mounting: {
+      standard: category === "aio" ? `${radiator} mm AIO` : category === "case-fan" ? `${size} mm fan` : category === "storage" ? "M.2" : null,
+      radiatorSizeMm: category === "aio" ? radiator : null,
+      fanSizeMm: category === "case-fan" ? size : null,
+      driveFormFactor: category === "storage" ? "M.2 2280" : null,
+      slotWidth: category === "gpu" ? numberOr(s.slotWidth, 0) || null : null,
+    },
+    price: [price, Math.round(price * 1.24)],
+    keywords: [category, spec, stringOr(s.chipset, ""), socket].filter(Boolean),
+    importantSpecifications: [spec],
+  });
+}
+
+const sourced = sourcedProducts as unknown as Record<Exclude<PcComponentInput["category"], "cable">, SourcedProduct[]>;
+const sourcedComponents = Object.entries(sourced).flatMap(([category, rows]) =>
+  rows.map(row => sourcedComponent(category as PcComponentInput["category"], row)));
+
+const cableFamilies = [
+  ["CableMod", "Pro ModMesh 24-pin ATX Extension"],
+  ["CableMod", "Pro ModFlex 12VHPWR Extension"],
+  ["CableMod", "Classic ModMesh 8-pin PCI-e Extension"],
+  ["Corsair", "Premium Individually Sleeved Type 4 Cable Kit"],
+  ["Lian Li", "Strimer Plus V2 24-pin ARGB"],
+  ["AsiaHorse", "Sleeved Cable Extension Kit"],
+] as const;
+const cableFinishes = ["Black", "White", "Black / White", "Carbon", "Blue", "Red", "Purple", "Green", "Silver"];
+const cableComponents = cableFamilies.flatMap(([manufacturer, family], familyIndex) =>
+  cableFinishes.map((finish, finishIndex) => sampleComponent({
+    id: `cable-preview-${familyIndex}-${finishIndex}`,
+    slug: `cable-preview-${familyIndex}-${finishIndex}`,
+    manufacturer, name: `${family} — ${finish} preview`, category: "cable",
+    description: `Development color configuration for ${family}. Verify the exact retail SKU, connector, length, and finish before purchase.`,
+    dimensionsMm: { width: 35, height: 18, depth: 450 }, dimensionsEstimated: true,
+    compatibility: { interfaces: family.includes("12VHPWR") ? ["12VHPWR"] : family.includes("24-pin") ? ["24-pin ATX"] : ["PSU cable extension"] },
+    mounting: { standard: "Cable configuration preview", mountingPositions: ["PSU cable route"] },
+    price: [35 + familyIndex * 8, 55 + familyIndex * 9],
+    keywords: ["cable", "extension", finish, family], importantSpecifications: [family, `${finish} finish preview`],
+  })));
+
+export const componentCatalog = pcComponentCatalogSchema.parse([...rawComponents, ...sourcedComponents, ...cableComponents]);

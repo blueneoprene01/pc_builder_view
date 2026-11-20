@@ -46,6 +46,10 @@ function ProductCardComponent({ component, installed, currency }: ProductCardPro
         <p className="mt-2 line-clamp-1 text-xs text-white/44">
           {component.search.importantSpecifications[0]}
         </p>
+        {component.sourceUrl ? <a href={component.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-[0.6875rem] text-cyan-200/55 hover:text-cyan-100" aria-label={`View source specifications for ${component.name}`}>
+          Source specifications
+        </a> : null}
+        {component.dimensionsEstimated ? <span className="ml-2 text-[0.6875rem] text-white/30">Size indicative</span> : null}
         {component.compatibility.caseType ? (
           <p className="product-case-type">{component.compatibility.caseType}</p>
         ) : null}

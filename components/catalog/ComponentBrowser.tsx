@@ -3,7 +3,7 @@
 import { ReactLenis, type LenisRef } from "lenis/react";
 import { AnimatePresence, motion } from "motion/react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { CatalogFilters } from "@/components/catalog/CatalogFilters";
 import { CategoryGrid } from "@/components/catalog/CategoryGrid";
@@ -20,6 +20,7 @@ import { useCatalogStore } from "@/store/use-catalog-store";
 import { componentCategoryLabels } from "@/types/components";
 
 export function ComponentBrowser() {
+  const [page, setPage] = useState({ key: "", count: 24 });
   const scrollRef = useRef<LenisRef>(null);
   const isOpen = useCatalogStore((state) => state.isOpen);
   const query = useCatalogStore((state) => state.query);
@@ -51,6 +52,9 @@ export function ComponentBrowser() {
   useEffect(() => {
     scrollRef.current?.lenis?.scrollTo(0, { duration: 0.55 });
   }, [caseType, category, manufacturer, priceBand, query]);
+
+  const pageKey = `${caseType}|${category}|${compatibility}|${manufacturer}|${priceBand}|${query}`;
+  const visibleCount = page.key === pageKey ? page.count : 24;
 
   const productTitle = query.trim()
     ? "Search results"
@@ -109,7 +113,7 @@ export function ComponentBrowser() {
           </header>
 
           <div className="catalog-dev-note">
-            Development estimates · Currency conversions are reference-only · Links open Amazon in your selected region.
+            Development estimates · Sourced specs, illustrative 3D models · Currency conversions are reference-only · Amazon links are searches.
           </div>
 
           <div className="catalog-sidebar-layout">
@@ -142,7 +146,7 @@ export function ComponentBrowser() {
               >
                 {results.length ? (
                   <div className="product-grid">
-                    {results.map((component) => (
+                    {results.slice(0, visibleCount).map((component) => (
                       <ProductCard
                         key={component.id}
                         component={component}
@@ -150,6 +154,9 @@ export function ComponentBrowser() {
                         currency={currency}
                       />
                     ))}
+                    {visibleCount < results.length ? <button type="button" className="catalog-empty-action mx-auto my-4" onClick={() => setPage({ key: pageKey, count: visibleCount + 24 })}>
+                      Show more · {results.length - visibleCount} remaining
+                    </button> : null}
                   </div>
                 ) : (
                   <div className="catalog-empty-state">

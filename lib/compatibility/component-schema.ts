@@ -93,6 +93,8 @@ export const pcComponentSchema = z
     name: z.string().min(1),
     category: z.enum(componentCategories),
     description: z.string().min(20),
+    sourceUrl: z.url().nullable(),
+    dimensionsEstimated: z.boolean(),
     thumbnail: z
       .object({
         src: nullablePath,
