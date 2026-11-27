@@ -39,15 +39,15 @@ function createCircuitTexture() {
   }
   ctx.strokeStyle = "#74817b";
   ctx.lineWidth = 4;
-  ctx.strokeRect(247, 248, 316, 312);
+  ctx.strokeRect(224, 216, 316, 312);
   ctx.strokeStyle = "#abb4a7";
   ctx.lineWidth = 2;
-  ctx.strokeRect(275, 275, 260, 256);
+  ctx.strokeRect(252, 243, 260, 256);
   ctx.fillStyle = "#899b93";
   ctx.font = "bold 17px Arial";
   ctx.fillText("ATX  •  SYSTEM BOARD", 46, 966);
   ctx.font = "12px Arial";
-  ctx.fillText("CPU SOCKET", 280, 238);
+  ctx.fillText("CPU SOCKET", 257, 206);
   ctx.fillText("PCI EXPRESS", 155, 700);
   ctx.fillText("M.2 STORAGE", 570, 910);
   ctx.fillText("DIMM  1  2  3  4", 698, 144);

@@ -9,7 +9,7 @@ import { componentCategories, pcCaseTypes } from "@/types/components";
 
 describe("component catalog", () => {
   it("validates every seeded component", () => {
-    expect(pcComponentCatalogSchema.parse(componentCatalog)).toHaveLength(605);
+    expect(pcComponentCatalogSchema.parse(componentCatalog)).toHaveLength(613);
     expect(new Set(componentCatalog.map(component => component.id)).size).toBe(componentCatalog.length);
   });
 
@@ -26,7 +26,10 @@ describe("component catalog", () => {
     expect(count("cpu-cooler")).toBeGreaterThanOrEqual(2);
     expect(count("storage")).toBeGreaterThanOrEqual(2);
     expect(count("case-fan")).toBeGreaterThanOrEqual(2);
-    expect(componentCategories.every((category) => count(category) === 55)).toBe(true);
+    expect(componentCategories.slice(0, 11).every((category) => count(category) === 55)).toBe(true);
+    expect(count("monitor")).toBe(5);
+    expect(count("rgb-lighting")).toBe(3);
+    expect(componentCatalog.filter(item => item.category === "monitor").every(item => item.display && item.display.refreshRateHz <= 240)).toBe(true);
     expect(
       pcCaseTypes.every((caseType) =>
         componentCatalog.some((component) => component.compatibility.caseType === caseType),
@@ -66,6 +69,14 @@ describe("component catalog", () => {
     expect(results.map((component) => component.slug)).toEqual([
       "corsair-vengeance-32gb-ddr5-6000-cl30",
     ]);
+  });
+
+  it("filters monitors by panel technology", () => {
+    const results = filterCatalog(componentCatalog, {
+      category: "monitor", manufacturer: "all", priceBand: "all", compatibility: "all", caseType: "all", panelType: "OLED",
+    }, []);
+    expect(results.map(item => item.display?.panelType)).toEqual(["OLED"]);
+    expect(searchCatalog("240Hz OLED").some(item => item.category === "monitor")).toBe(true);
   });
 
   it("formats supported currencies and routes Amazon links by storefront", () => {

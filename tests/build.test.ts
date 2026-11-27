@@ -1,6 +1,8 @@
 import { beforeEach, expect, it } from "vitest";
 import { useBuildStore } from "@/store/use-build-store";
 import { componentCatalog } from "@/data/components";
+import { getBuildReadiness } from "@/lib/compatibility/build-readiness";
+import { evaluateCompatibility } from "@/lib/compatibility/evaluate-compatibility";
 
 beforeEach(() => useBuildStore.setState({ components: [] }));
 it("adds without duplicates, replaces the same slot, and removes", () => {
@@ -28,4 +30,15 @@ it("includes showcase cases from every requested manufacturer", () => {
   for (const name of ["Corsair", "Fractal Design", "Lian Li", "NZXT", "Cooler Master", "Phanteks", "be quiet!", "Thermaltake", "HYTE", "Montech"]) {
     expect(componentCatalog.some(item => item.category === "case" && item.manufacturer === name && item.search.keywords.includes("showcase"))).toBe(true);
   }
+});
+
+it("powers on only after the required compatible internal parts are installed", () => {
+  const parts: typeof componentCatalog = [];
+  for (const category of ["case", "motherboard", "cpu", "gpu", "memory", "storage", "power-supply", "cpu-cooler"]) {
+    const item = componentCatalog.find(candidate => candidate.category === category && evaluateCompatibility(candidate, parts) === "compatible");
+    expect(item).toBeDefined();
+    parts.push(item!);
+  }
+  expect(getBuildReadiness(parts.slice(0, -1)).ready).toBe(false);
+  expect(getBuildReadiness(parts).ready).toBe(true);
 });

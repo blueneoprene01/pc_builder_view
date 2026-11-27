@@ -17,7 +17,7 @@ function createMarking(manufacturer: string, name: string) {
   sheen.addColorStop(1, "#d2d6d2");
   ctx.fillStyle = sheen;
   ctx.fillRect(12, 12, 488, 488);
-  ctx.fillStyle = "#67716f";
+  ctx.fillStyle = "#344a4d";
   ctx.font = "bold 42px Arial";
   ctx.fillText(manufacturer.toUpperCase(), 38, 104);
   ctx.font = "bold 28px Arial";

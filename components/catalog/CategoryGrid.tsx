@@ -19,6 +19,8 @@ const categoryOrder: Array<{ category: ComponentCategory; label: string }> = [
   { category: "aio", label: "AIOs" },
   { category: "case-fan", label: "Fans" },
   { category: "cable", label: "Cables" },
+  { category: "rgb-lighting", label: "RGB lights" },
+  { category: "monitor", label: "Monitors" },
 ];
 
 const categoryCounts = new Map<ComponentCategory, number>();

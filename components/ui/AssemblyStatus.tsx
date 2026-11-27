@@ -2,11 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { useBuildStore } from "@/store/use-build-store";
+import { useSceneStore } from "@/store/use-scene-store";
+import { getBuildReadiness } from "@/lib/compatibility/build-readiness";
+import { componentCategoryLabels } from "@/types/components";
 
 export function AssemblyStatus() {
   const components = useBuildStore(state => state.components);
   const lastAction = useBuildStore(state => state.lastAction);
   const remove = useBuildStore(state => state.removeComponent);
+  const focused = useSceneStore(state => state.focusCategory);
+  const inspect = useSceneStore(state => state.inspect);
+  const poweredOn = useSceneStore(state => state.poweredOn);
+  const togglePower = useSceneStore(state => state.togglePower);
+  const readiness = getBuildReadiness(components);
   const [captureStatus, setCaptureStatus] = useState("");
   useEffect(() => {
     const result = (event: Event) => setCaptureStatus((event as CustomEvent<string>).detail);
@@ -21,9 +29,16 @@ export function AssemblyStatus() {
       <summary className="text-sm cursor-pointer">{components.length} installed components</summary>
       <ul className="installed-list">{components.map(item => <li key={item.id}>
         <span>{item.manufacturer} {item.name}</span>
+        <button type="button" onClick={() => inspect(item.category)} aria-label={`Inspect ${item.name}`}>Inspect</button>
         <button type="button" onClick={() => remove(item.id)} aria-label={`Remove installed ${item.name}`}>Remove</button>
       </li>)}</ul>
     </details> : null}
+    {focused ? <button type="button" className="part-add-button" onClick={() => inspect(null)}>Back to full build</button> : null}
+    <button type="button" className="part-add-button" disabled={!readiness.ready} onClick={togglePower}
+      aria-label={poweredOn && readiness.ready ? "Power off PC preview" : "Power on PC preview"}>
+      {poweredOn && readiness.ready ? "● PC running · Power off" : "Power on PC preview"}
+    </button>
+    {!readiness.ready ? <p className="mt-1 text-[0.6875rem] text-white/45">Add {readiness.missing.slice(0, 3).map(item => componentCategoryLabels[item]).join(", ")}{readiness.missing.length > 3 ? "…" : ""}{readiness.conflicts.length ? " and resolve conflicts" : ""} to power on.</p> : null}
     <button type="button" className="part-add-button" onClick={() => {
       setCaptureStatus("Preparing 3840 × 2160 image…");
       window.dispatchEvent(new Event("capture-build"));

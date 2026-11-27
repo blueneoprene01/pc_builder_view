@@ -6,6 +6,7 @@ import { memo } from "react";
 import { AssemblyScene } from "@/components/three/AssemblyScene";
 import { CameraController } from "@/components/three/CameraController";
 import { PerformanceCollector } from "@/components/three/PerformanceCollector";
+import { MonitorAssembly } from "@/components/three/MonitorAssembly";
 
 interface BuildSceneProps {
   debug: boolean;
@@ -21,9 +22,10 @@ function BuildSceneComponent({ debug }: BuildSceneProps) {
       <spotLight position={[0, 7, -5]} angle={0.55} penumbra={0.9} intensity={22} color="#e9f1ff" />
 
       <AssemblyScene />
-      <gridHelper args={[14, 28, "#4c687a", "#263540"]} position={[0, -2.6, 0]} />
-      <gridHelper args={[14, 28, "#354958", "#1c2833"]} position={[0, 4.4, -4]} rotation={[Math.PI / 2, 0, 0]} />
-      <gridHelper args={[14, 28, "#354958", "#1c2833"]} position={[-5, 4.4, 0]} rotation={[0, 0, Math.PI / 2]} />
+      <MonitorAssembly />
+      <gridHelper args={[14, 28, "#18232a", "#111a20"]} position={[0, -2.6, 0]} />
+      <gridHelper args={[20, 40, "#131d24", "#0d151a"]} position={[-1, 4.4, -8]} rotation={[Math.PI / 2, 0, 0]} />
+      <gridHelper args={[20, 40, "#131d24", "#0d151a"]} position={[-9.5, 4.4, -1]} rotation={[0, 0, Math.PI / 2]} />
 
       <ContactShadows position={[0, -2.55, 0]} opacity={0.5} scale={13} blur={2.7} far={8} resolution={512} frames={1} color="#020307" />
 

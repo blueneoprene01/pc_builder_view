@@ -10,6 +10,8 @@ export const componentCategories = [
   "aio",
   "case-fan",
   "cable",
+  "rgb-lighting",
+  "monitor",
 ] as const;
 
 export type ComponentCategory = (typeof componentCategories)[number];
@@ -26,7 +28,12 @@ export const componentCategoryLabels: Record<ComponentCategory, string> = {
   aio: "AIO",
   "case-fan": "Case Fan",
   cable: "Cable",
+  "rgb-lighting": "RGB Lighting",
+  monitor: "Monitor",
 };
+
+export const monitorPanelTypes = ["IPS", "OLED", "Mini LED", "VA LCD"] as const;
+export type MonitorPanelType = (typeof monitorPanelTypes)[number];
 
 export const motherboardFormFactors = ["E-ATX", "ATX", "Micro-ATX", "Mini-ITX"] as const;
 export type MotherboardFormFactor = (typeof motherboardFormFactors)[number];

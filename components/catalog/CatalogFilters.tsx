@@ -5,7 +5,7 @@ import { RotateCcw } from "lucide-react";
 import { manufacturers, type PriceBand } from "@/lib/catalog/search";
 import { formatUsdEstimate } from "@/lib/commerce/currency";
 import { useCatalogStore } from "@/store/use-catalog-store";
-import { pcCaseTypes, type PcCaseType } from "@/types/components";
+import { monitorPanelTypes, pcCaseTypes, type MonitorPanelType, type PcCaseType } from "@/types/components";
 
 export function CatalogFilters() {
   const manufacturer = useCatalogStore((state) => state.manufacturer);
@@ -13,11 +13,13 @@ export function CatalogFilters() {
   const compatibility = useCatalogStore((state) => state.compatibility);
   const selectedCategory = useCatalogStore((state) => state.selectedCategory);
   const caseType = useCatalogStore((state) => state.caseType);
+  const panelType = useCatalogStore((state) => state.panelType);
   const currency = useCatalogStore((state) => state.currency);
   const setManufacturer = useCatalogStore((state) => state.setManufacturer);
   const setPriceBand = useCatalogStore((state) => state.setPriceBand);
   const setCompatibility = useCatalogStore((state) => state.setCompatibility);
   const setCaseType = useCatalogStore((state) => state.setCaseType);
+  const setPanelType = useCatalogStore((state) => state.setPanelType);
   const resetFilters = useCatalogStore((state) => state.resetFilters);
 
   return (
@@ -74,6 +76,15 @@ export function CatalogFilters() {
           </select>
         </label>
       ) : null}
+
+      {selectedCategory === "monitor" ? <label className="catalog-filter">
+        <span>Panel</span>
+        <select aria-label="Filter by monitor panel" value={panelType}
+          onChange={(event) => setPanelType(event.target.value as "all" | MonitorPanelType)}>
+          <option value="all">All panels</option>
+          {monitorPanelTypes.map(item => <option key={item} value={item}>{item}</option>)}
+        </select>
+      </label> : null}
 
       <label className="catalog-filter">
         <span>Fit</span>

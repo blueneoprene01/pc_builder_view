@@ -9,7 +9,6 @@ import { SceneErrorBoundary } from "@/components/three/SceneErrorBoundary";
 import { BuildSummary } from "@/components/ui/BuildSummary";
 import { PerformanceHud } from "@/components/ui/PerformanceHud";
 import { SearchBar } from "@/components/ui/SearchBar";
-import { CustomCursor } from "@/components/ui/CustomCursor";
 import { AssemblyStatus } from "@/components/ui/AssemblyStatus";
 import { WebMcpBridge } from "@/components/WebMcpBridge";
 import { useSceneStore } from "@/store/use-scene-store";
@@ -46,7 +45,6 @@ export function BuildWorkspace() {
   return (
     <main className={`relative h-dvh min-h-[36rem] w-full overflow-hidden bg-[#07080a] text-white ${isCatalogOpen ? "catalog-is-open" : ""}`}>
       <WebMcpBridge />
-      <CustomCursor />
       <div className="workspace-glow" aria-hidden="true" />
 
       <SceneErrorBoundary>
@@ -95,6 +93,10 @@ export function BuildWorkspace() {
         </motion.button>
       </header>
 
+      <div className="workspace-summary pointer-events-auto absolute right-4 top-[6.25rem] z-50 sm:right-8">
+        <BuildSummary />
+      </div>
+
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -128,14 +130,6 @@ export function BuildWorkspace() {
           {isCatalogOpen ? "Components" : "View Components"}
         </motion.button>
 
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.18, ease: "easeOut" }}
-          className="pointer-events-auto order-1 sm:order-2"
-        >
-          <BuildSummary />
-        </motion.div>
       </footer>
 
       {debug ? <PerformanceHud /> : null}

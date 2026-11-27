@@ -3,7 +3,7 @@ import { create } from "zustand";
 import type { PriceBand } from "@/lib/catalog/search";
 import type { SupportedCurrency } from "@/lib/commerce/currency";
 import type { CompatibilityStatus } from "@/lib/compatibility/evaluate-compatibility";
-import type { ComponentCategory, PcCaseType } from "@/types/components";
+import type { ComponentCategory, MonitorPanelType, PcCaseType } from "@/types/components";
 
 interface CatalogState {
   isOpen: boolean;
@@ -15,6 +15,7 @@ interface CatalogState {
   compatibility: "all" | CompatibilityStatus;
   categoryFilter: "all" | ComponentCategory;
   caseType: "all" | PcCaseType;
+  panelType: "all" | MonitorPanelType;
   currency: SupportedCurrency;
   toggleCatalog: () => void;
   closeCatalog: () => void;
@@ -26,6 +27,7 @@ interface CatalogState {
   setCompatibility: (compatibility: "all" | CompatibilityStatus) => void;
   setCategoryFilter: (category: "all" | ComponentCategory) => void;
   setCaseType: (caseType: "all" | PcCaseType) => void;
+  setPanelType: (panelType: "all" | MonitorPanelType) => void;
   setCurrency: (currency: SupportedCurrency) => void;
   resetFilters: () => void;
 }
@@ -40,6 +42,7 @@ export const useCatalogStore = create<CatalogState>((set) => ({
   compatibility: "all",
   categoryFilter: "all",
   caseType: "all",
+  panelType: "all",
   currency: "INR",
   toggleCatalog: () =>
     set((state) => ({ isOpen: !state.isOpen, hasOpened: state.hasOpened || !state.isOpen })),
@@ -53,6 +56,7 @@ export const useCatalogStore = create<CatalogState>((set) => ({
       priceBand: "all",
       compatibility: "all",
       caseType: "all",
+      panelType: "all",
     }),
   selectCategory: (category) =>
     set({
@@ -65,6 +69,7 @@ export const useCatalogStore = create<CatalogState>((set) => ({
       priceBand: "all",
       compatibility: "all",
       caseType: "all",
+      panelType: "all",
     }),
   setQuery: (query) =>
     set(() =>
@@ -76,6 +81,7 @@ export const useCatalogStore = create<CatalogState>((set) => ({
             selectedCategory: null,
             categoryFilter: "all",
             caseType: "all",
+            panelType: "all",
           }
         : { query },
     ),
@@ -87,8 +93,10 @@ export const useCatalogStore = create<CatalogState>((set) => ({
       categoryFilter,
       selectedCategory: categoryFilter === "all" ? null : categoryFilter,
       caseType: "all",
+      panelType: "all",
     }),
   setCaseType: (caseType) => set({ caseType }),
+  setPanelType: (panelType) => set({ panelType }),
   setCurrency: (currency) => set({ currency }),
   resetFilters: () =>
     set({
@@ -99,5 +107,6 @@ export const useCatalogStore = create<CatalogState>((set) => ({
       categoryFilter: "all",
       selectedCategory: null,
       caseType: "all",
+      panelType: "all",
     }),
 }));

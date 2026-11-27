@@ -8,6 +8,7 @@ import {
   pcCaseTypes,
   type ComponentCategory,
   type PcCaseType,
+  type MonitorPanelType,
 } from "@/types/components";
 
 export type PriceBand = "all" | "under-100" | "100-250" | "250-500" | "500-plus";
@@ -18,6 +19,7 @@ export interface CatalogFilters {
   compatibility: "all" | CompatibilityStatus;
   category: "all" | ComponentCategory;
   caseType: "all" | PcCaseType;
+  panelType?: "all" | MonitorPanelType;
 }
 
 const fuse = new Fuse(componentCatalog, {
@@ -37,6 +39,8 @@ const fuse = new Fuse(componentCatalog, {
     { name: "search.aliases", weight: 1.1 },
     { name: "search.keywords", weight: 1 },
     { name: "search.importantSpecifications", weight: 1 },
+    { name: "display.panelType", weight: 1.2 },
+    { name: "display.refreshRateHz", weight: 0.8 },
   ],
 });
 
@@ -71,6 +75,7 @@ export function filterCatalog(
   return components.filter((component) => {
     if (filters.category !== "all" && component.category !== filters.category) return false;
     if (filters.caseType !== "all" && component.compatibility.caseType !== filters.caseType) return false;
+    if (filters.panelType && filters.panelType !== "all" && component.display?.panelType !== filters.panelType) return false;
     if (filters.manufacturer !== "all" && component.manufacturer !== filters.manufacturer) return false;
     if (!matchesPriceBand(component, filters.priceBand)) return false;
     if (

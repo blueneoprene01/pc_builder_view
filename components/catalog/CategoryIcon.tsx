@@ -11,6 +11,8 @@ import {
   HardDrive,
   MemoryStick,
   MonitorUp,
+  Monitor,
+  Sparkles,
   Snowflake,
   type LucideIcon,
 } from "lucide-react";
@@ -29,6 +31,8 @@ const icons: Record<ComponentCategory, LucideIcon> = {
   aio: Droplets,
   "case-fan": Fan,
   cable: Cable,
+  "rgb-lighting": Sparkles,
+  monitor: Monitor,
 };
 
 interface CategoryIconProps {

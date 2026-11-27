@@ -18,7 +18,7 @@ export default function SceneCanvas({ debug }: SceneCanvasProps) {
       frameloop="demand"
       dpr={[1, 1.5]}
       shadows="soft"
-      camera={{ position: DEFAULT_CAMERA_POSITION, fov: 37, near: 0.1, far: 80 }}
+      camera={{ position: DEFAULT_CAMERA_POSITION, fov: 37, near: 0.015, far: 80 }}
       gl={{
         antialias: true,
         alpha: true,

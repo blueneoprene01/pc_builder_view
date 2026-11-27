@@ -3,10 +3,14 @@
 import { memo, useMemo } from "react";
 import { useBuildStore } from "@/store/use-build-store";
 import { resolveAssemblyMounts } from "@/lib/three/mounting";
+import { getBuildReadiness } from "@/lib/compatibility/build-readiness";
+import { useSceneStore } from "@/store/use-scene-store";
 import { Block, Fan, InstalledPart } from "./InstalledParts";
 
 export const AssemblyScene = memo(function AssemblyScene() {
   const components = useBuildStore(state => state.components);
+  const focused = useSceneStore(state => state.focusCategory);
+  const poweredOn = useSceneStore(state => state.poweredOn) && getBuildReadiness(components).ready;
   const pcCase = components.find(item => item.category === "case");
   const motherboard = components.find(item => item.category === "motherboard");
   const dimensions = pcCase?.dimensionsMm;
@@ -44,10 +48,11 @@ export const AssemblyScene = memo(function AssemblyScene() {
     </mesh>
     <mesh position={[0, 0, -0.8]}><boxGeometry args={[3.02, 4.12, 0.015]} /><meshPhysicalMaterial color="#324a52" transparent opacity={0.16} roughness={0.07} metalness={0.15} depthWrite={false} clearcoat={1} /></mesh>
     <mesh position={[0, 1.2, 0.77]}><boxGeometry args={[2.7, 1.65, 0.018]} /><meshPhysicalMaterial color="#a6c9d0" transparent opacity={0.09} roughness={0.05} metalness={0.08} depthWrite={false} clearcoat={1} /></mesh>
-    {[-0.92, 0.92].map(y => <Fan key={y} position={[1.42, y, 0]} scale={0.75} />)}
+    {[-0.92, 0.92].map(y => <Fan key={y} position={[1.42, y, 0]} scale={0.75} poweredOn={poweredOn} />)}
+    <mesh position={[1.54, 1.93, 0.56]}><cylinderGeometry args={[0.045, 0.045, 0.012, 24]} /><meshStandardMaterial color={poweredOn ? "#9ce8d8" : "#72858a"} emissive="#61ebca" emissiveIntensity={poweredOn ? 2 : 0} /></mesh>
     </group>
     {/* The near side is intentionally open, exposing the entire assembly. */}
-    {components.filter(item => item.category !== "case").map(item =>
-      <InstalledPart key={item.id} component={item} mounts={mounts} />)}
+    {components.filter(item => item.category !== "case" && item.category !== "monitor" && (!focused || focused === "case" || focused === "rgb-lighting" || item.category === focused || item.category === "motherboard")).map(item =>
+      <InstalledPart key={item.id} component={item} mounts={mounts} poweredOn={poweredOn} />)}
   </group>;
 });

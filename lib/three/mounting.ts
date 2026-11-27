@@ -20,6 +20,7 @@ const FORM_FACTOR_SCALE: Record<MotherboardFormFactor, readonly [number, number]
 };
 
 export interface AssemblyMounts {
+  caseScale: Vector3Tuple;
   boardPosition: Vector3Tuple;
   boardScale: Vector3Tuple;
   socketCenter: Vector3Tuple;
@@ -67,6 +68,7 @@ export function resolveAssemblyMounts(
   const gpu: Vector3Tuple = [-0.2 * caseX, pcieCenter[1] - 0.365, pcieCenter[2] + 0.45];
   const storage = onBoard(...BOARD_BASE.m2, 0.19);
   return {
+    caseScale: [caseX, caseY, caseZ],
     boardPosition, boardScale, socketCenter, socketFaceZ, cpu, cooler, aioPump,
     ram, pcieCenter, gpu, gpuConnectorLocalX: pcieCenter[0] - gpu[0],
     storage, psu: [-1.5 * caseX + 0.8, -2.18 * caseY + 0.46, 0],

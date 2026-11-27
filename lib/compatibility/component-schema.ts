@@ -5,6 +5,7 @@ import {
   componentCategories,
   memoryTypes,
   motherboardFormFactors,
+  monitorPanelTypes,
   pcCaseTypes,
 } from "@/types/components";
 
@@ -85,6 +86,15 @@ export const searchMetadataSchema = z
   })
   .strict();
 
+export const displayMetadataSchema = z.object({
+  panelType: z.enum(monitorPanelTypes),
+  refreshRateHz: z.number().positive().max(240),
+  resolutionWidthPx: z.number().int().positive(),
+  resolutionHeightPx: z.number().int().positive(),
+  diagonalInches: z.number().positive(),
+  curvatureMm: z.number().positive().nullable(),
+}).strict();
+
 export const pcComponentSchema = z
   .object({
     id: z.string().min(1),
@@ -109,6 +119,7 @@ export const pcComponentSchema = z
         usdz: nullablePath,
       })
       .strict(),
+    display: displayMetadataSchema.nullable(),
     dimensionsMm: dimensionsMmSchema,
     power: componentPowerSchema,
     compatibility: compatibilityMetadataSchema,
@@ -116,7 +127,15 @@ export const pcComponentSchema = z
     commerce: commerceMetadataSchema,
     search: searchMetadataSchema,
   })
-  .strict();
+  .strict()
+  .superRefine((component, context) => {
+    if (component.category === "monitor" && !component.display) {
+      context.addIssue({ code: "custom", path: ["display"], message: "Monitors require panel specifications" });
+    }
+    if (component.category !== "monitor" && component.display) {
+      context.addIssue({ code: "custom", path: ["display"], message: "Display metadata belongs to monitors" });
+    }
+  });
 
 export const pcComponentCatalogSchema = z.array(pcComponentSchema);
 

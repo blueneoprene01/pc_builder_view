@@ -23,6 +23,7 @@ type SampleComponentInput = Pick<
   importantSpecifications: string[];
   sourceUrl?: string | null;
   dimensionsEstimated?: boolean;
+  display?: PcComponentInput["display"];
 };
 
 const PRICE_SNAPSHOT = "2026-09-01T00:00:00.000Z";
@@ -48,6 +49,7 @@ function sampleComponent(input: SampleComponentInput): PcComponentInput {
       kind: "placeholder",
     },
     modelUrls: { glb: null, gltf: null, usdz: null },
+    display: input.display ?? null,
     dimensionsMm: input.dimensionsMm,
     power: {
       tdpWatts: input.power?.tdpWatts ?? null,
@@ -623,6 +625,7 @@ function sourcedComponent(category: PcComponentInput["category"], row: SourcedPr
     gpu: [120, 55, 300], memory: [135, 40, 8], storage: [22, 2, 80],
     "power-supply": [150, 86, 160], "cpu-cooler": [125, 155, 110],
     aio: [120, 32, 360], "case-fan": [120, 25, 120], cable: [25, 16, 450],
+    "rgb-lighting": [450, 10, 4], monitor: [610, 470, 250],
   };
   const [width, height, depth] = defaults[category];
   const formFactor = stringOr(s.formFactor, "ATX");
@@ -654,7 +657,7 @@ function sourcedComponent(category: PcComponentInput["category"], row: SourcedPr
   const priceBase: Record<PcComponentInput["category"], number> = {
     case: 110, motherboard: 170, cpu: 220, gpu: 520, memory: 105,
     storage: 100, "power-supply": 115, "cpu-cooler": 55, aio: 135,
-    "case-fan": 25, cable: 35,
+    "case-fan": 25, cable: 35, "rgb-lighting": 30, monitor: 500,
   };
   const price = category === "power-supply" ? Math.round(watts * 0.16)
     : category === "storage" ? Math.round(Math.max(50, capacityGb * 0.08))
@@ -698,7 +701,7 @@ function sourcedComponent(category: PcComponentInput["category"], row: SourcedPr
   });
 }
 
-const sourced = sourcedProducts as unknown as Record<Exclude<PcComponentInput["category"], "cable">, SourcedProduct[]>;
+const sourced = sourcedProducts as unknown as Record<Exclude<PcComponentInput["category"], "cable" | "rgb-lighting" | "monitor">, SourcedProduct[]>;
 const sourcedComponents = Object.entries(sourced).flatMap(([category, rows]) =>
   rows.map(row => sourcedComponent(category as PcComponentInput["category"], row)));
 
@@ -724,4 +727,44 @@ const cableComponents = cableFamilies.flatMap(([manufacturer, family], familyInd
     keywords: ["cable", "extension", finish, family], importantSpecifications: [family, `${finish} finish preview`],
   })));
 
-export const componentCatalog = pcComponentCatalogSchema.parse([...rawComponents, ...sourcedComponents, ...cableComponents]);
+type MonitorSeed = {
+  id: string; manufacturer: string; name: string;
+  panelType: "IPS" | "OLED" | "Mini LED" | "VA LCD";
+  refreshRateHz: number; resolution: [number, number]; diagonalInches: number;
+  dimensions: [number, number, number]; power: number; price: [number, number];
+  sourceUrl: string; curvatureMm?: number; estimated?: boolean;
+};
+
+const monitorComponents = ([
+  { id: "monitor-lg-27gr83q-b", manufacturer: "LG", name: "UltraGear 27GR83Q-B", panelType: "IPS", refreshRateHz: 240, resolution: [2560, 1440], diagonalInches: 27, dimensions: [613.5, 467.7, 253.7], power: 50, price: [350, 450], sourceUrl: "https://www.lg.com/ca_en/monitors/gaming/27gr83q-b/" },
+  { id: "monitor-asus-pg279qm", manufacturer: "ASUS", name: "ROG Swift PG279QM", panelType: "IPS", refreshRateHz: 240, resolution: [2560, 1440], diagonalInches: 27, dimensions: [614, 508, 255], power: 42, price: [600, 780], sourceUrl: "https://rog.asus.com/monitors/27-to-31-5-inches/rog-swift-pg279qm-model/spec/" },
+  { id: "monitor-lg-27gs95qe-b", manufacturer: "LG", name: "UltraGear 27GS95QE-B", panelType: "OLED", refreshRateHz: 240, resolution: [2560, 1440], diagonalInches: 26.5, dimensions: [604.4, 464.4, 258], power: 45, price: [650, 850], sourceUrl: "https://www.lg.com/uk/monitors/gaming/27gs95qe-b/" },
+  { id: "monitor-samsung-neo-g8", manufacturer: "Samsung", name: "Odyssey Neo G8 LS32BG852NNXGO", panelType: "Mini LED", refreshRateHz: 240, resolution: [3840, 2160], diagonalInches: 32, dimensions: [713, 606, 311], power: 85, price: [750, 1050], sourceUrl: "https://www.samsung.com/us/monitors/gaming/32-inch-odyssey-neo-g8-g85nb-240hz-1ms-curved-uhd-4k-sku-ls32bg852nnxgo/", curvatureMm: 1000, estimated: true },
+  { id: "monitor-samsung-g7", manufacturer: "Samsung", name: "Odyssey G7 LC27G75TQSWXXL", panelType: "VA LCD", refreshRateHz: 240, resolution: [2560, 1440], diagonalInches: 26.9, dimensions: [614.6, 576, 305.9], power: 55, price: [420, 580], sourceUrl: "https://www.samsung.com/in/business/monitors/gaming/odyssey-g7-curved-lc27g75tqswxxl/", curvatureMm: 1000 },
+] as MonitorSeed[]).map(item => sampleComponent({
+  id: item.id, slug: item.id, manufacturer: item.manufacturer, name: item.name,
+  category: "monitor", sourceUrl: item.sourceUrl, dimensionsEstimated: item.estimated ?? false,
+  description: `${item.name} ${item.diagonalInches}-inch ${item.panelType} display. Exterior is an illustrative procedural preview; refresh rate and panel specifications are attributed to the manufacturer.`,
+  dimensionsMm: { width: item.dimensions[0], height: item.dimensions[1], depth: item.dimensions[2] },
+  power: { typicalWatts: item.power },
+  display: { panelType: item.panelType, refreshRateHz: item.refreshRateHz, resolutionWidthPx: item.resolution[0], resolutionHeightPx: item.resolution[1], diagonalInches: item.diagonalInches, curvatureMm: item.curvatureMm ?? null },
+  mounting: { standard: "Desktop stand / VESA", mountingPositions: ["Desk", "VESA mount"] },
+  price: item.price, keywords: ["monitor", item.panelType, "display", `${item.refreshRateHz}Hz`, `${item.refreshRateHz}Hz ${item.panelType}`, `${item.diagonalInches} inch`],
+  importantSpecifications: [`${item.diagonalInches}″ ${item.panelType} · ${item.resolution[0]}×${item.resolution[1]} · ${item.refreshRateHz} Hz`],
+})) as PcComponentInput[];
+
+const lightingComponents = [
+  { id: "rgb-phanteks-neon-550", manufacturer: "Phanteks", name: "NEON Digital-RGB LED Strip 550mm", length: 550, price: 25, sourceUrl: "https://phanteks.com/product/neon-digital-rgb-led-strips/" },
+  { id: "rgb-nzxt-hue2-300", manufacturer: "NZXT", name: "HUE 2 RGB LED Strip 300mm", length: 300, price: 22, sourceUrl: "https://support.nzxt.com/hc/en-us/articles/23374204635291-Is-my-NZXT-Device-Compatible-with-NZXT-CAM" },
+  { id: "rgb-corsair-ls100-450", manufacturer: "Corsair", name: "iCUE LS100 450mm Expansion Strips", length: 450, price: 42, sourceUrl: "https://www.corsair.com/ww/en/p/ambient-lights/cd-9010001-ww-ll/icue-ls100-smart-lighting-strip-expansion-kit-450mm-cd-9010001-ww-ll" },
+].map(item => sampleComponent({
+  id: item.id, slug: item.id, manufacturer: item.manufacturer, name: item.name,
+  category: "rgb-lighting", sourceUrl: item.sourceUrl, dimensionsEstimated: true,
+  description: `${item.name} lighting accessory. Placement in the open case is illustrative; controller and connector requirements must be checked against the retail kit.`,
+  dimensionsMm: { width: item.length, height: 10, depth: 4 }, power: { typicalWatts: 5 },
+  mounting: { standard: "LED strip", mountingPositions: ["Case edge", "Monitor rear"] },
+  price: [item.price, item.price + 15], keywords: ["RGB", "ARGB", "case lighting", "LED strip", "accessory"],
+  importantSpecifications: [`${item.length} mm RGB light strip`],
+}));
+
+export const componentCatalog = pcComponentCatalogSchema.parse([...rawComponents, ...sourcedComponents, ...cableComponents, ...lightingComponents, ...monitorComponents]);

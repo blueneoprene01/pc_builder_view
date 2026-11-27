@@ -8,7 +8,7 @@ All displayed prices are offline development estimates. Amazon links are product
 
 ## Product-specific 3D asset audit (2026-11-21)
 
-The catalog currently has 605 entries and **zero verified, local 1:1 models**. Every `modelUrls` field remains null; `public/models` contains no product geometry. The current scene uses reusable procedural assemblies. The CPU package, socket, board, RAM slots, PCIe connector and storage mount now share explicit mounting coordinates; GPU length and fan count adapt to catalog specifications where present. These are visual previews, not digital twins.
+The catalog currently has 613 entries and **zero verified, local 1:1 models**. Every `modelUrls` field remains null; `public/models` contains no product geometry. The current scene uses reusable procedural assemblies. The CPU package, socket, board, RAM slots, PCIe connector and storage mount now share explicit mounting coordinates; GPU length and fan count adapt to catalog specifications where present. These are visual previews, not digital twins.
 
 Spot checks found model availability but no complete, reusable asset set for the roster:
 
@@ -18,4 +18,6 @@ Spot checks found model availability but no complete, reusable asset set for the
 - [Sketchfab download guidance](https://sketchfab.com/developers/download-api/guidelines) requires respecting each model's license and attribution. Noncommercial or no-derivatives models are unsuitable for this product without separate permission.
 
 Before setting a product's `modelUrls.glb`, verify the exact SKU and revision, creator and redistribution rights, dimensional scale in millimeters, axis orientation, pivot and mounting anchors, texture rights, and browser performance. Keep source attribution with the asset. Do not label a model 1:1 merely because its thumbnail resembles the product.
+
+The five monitor entries use published panel and refresh specifications from [LG 27GR83Q-B](https://www.lg.com/ca_en/monitors/gaming/27gr83q-b/), [ASUS PG279QM](https://rog.asus.com/monitors/27-to-31-5-inches/rog-swift-pg279qm-model/spec/), [LG 27GS95QE-B](https://www.lg.com/uk/monitors/gaming/27gs95qe-b/), and [Samsung Odyssey G7](https://www.samsung.com/in/business/monitors/gaming/odyssey-g7-curved-lc27g75tqswxxl/) / [Neo G8](https://www.samsung.com/us/monitors/gaming/32-inch-odyssey-neo-g8-g85nb-240hz-1ms-curved-uhd-4k-sku-ls32bg852nnxgo/). The Neo G8 stand envelope is flagged indicative. The monitor 3D exterior and powered-on screen are procedural presentations, not manufacturer CAD or a literal operating system. The three RGB accessory entries are similarly visual previews; [Corsair's LS100 expansion](https://www.corsair.com/ww/en/p/ambient-lights/cd-9010001-ww-ll/icue-ls100-smart-lighting-strip-expansion-kit-450mm-cd-9010001-ww-ll) needs a separate starter kit/controller, so installation is not a compatibility guarantee.
 

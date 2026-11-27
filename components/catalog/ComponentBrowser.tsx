@@ -8,7 +8,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CatalogFilters } from "@/components/catalog/CatalogFilters";
 import { CategoryGrid } from "@/components/catalog/CategoryGrid";
 import { ProductCard } from "@/components/catalog/ProductCard";
-import { BuildSummary } from "@/components/ui/BuildSummary";
 import { filterCatalog, searchCatalog, sortCatalog } from "@/lib/catalog/search";
 import {
   getCurrencyLabel,
@@ -30,6 +29,7 @@ export function ComponentBrowser() {
   const compatibility = useCatalogStore((state) => state.compatibility);
   const category = useCatalogStore((state) => state.categoryFilter);
   const caseType = useCatalogStore((state) => state.caseType);
+  const panelType = useCatalogStore((state) => state.panelType);
   const currency = useCatalogStore((state) => state.currency);
   const closeCatalog = useCatalogStore((state) => state.closeCatalog);
   const showAll = useCatalogStore((state) => state.showCategories);
@@ -43,17 +43,17 @@ export function ComponentBrowser() {
     const searched = searchCatalog(query);
     const filtered = filterCatalog(
       searched,
-      { manufacturer, priceBand, compatibility, category, caseType },
+      { manufacturer, priceBand, compatibility, category, caseType, panelType },
       installed,
     );
     return query.trim() ? filtered : sortCatalog(filtered);
-  }, [caseType, category, compatibility, installed, manufacturer, priceBand, query]);
+  }, [caseType, category, compatibility, installed, manufacturer, panelType, priceBand, query]);
 
   useEffect(() => {
     scrollRef.current?.lenis?.scrollTo(0, { duration: 0.55 });
-  }, [caseType, category, manufacturer, priceBand, query]);
+  }, [caseType, category, manufacturer, panelType, priceBand, query]);
 
-  const pageKey = `${caseType}|${category}|${compatibility}|${manufacturer}|${priceBand}|${query}`;
+  const pageKey = `${caseType}|${panelType}|${category}|${compatibility}|${manufacturer}|${priceBand}|${query}`;
   const visibleCount = page.key === pageKey ? page.count : 24;
 
   const productTitle = query.trim()
@@ -173,7 +173,6 @@ export function ComponentBrowser() {
               </ReactLenis>
             </div>
           </div>
-          <div className="catalog-live-total"><BuildSummary /></div>
         </motion.section>
       ) : null}
     </AnimatePresence>
