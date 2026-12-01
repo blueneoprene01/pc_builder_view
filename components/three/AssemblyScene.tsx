@@ -6,6 +6,7 @@ import { resolveAssemblyMounts } from "@/lib/three/mounting";
 import { getBuildReadiness } from "@/lib/compatibility/build-readiness";
 import { useSceneStore } from "@/store/use-scene-store";
 import { Block, Fan, InstalledPart } from "./InstalledParts";
+import { CaseInteriorDetails } from "./CaseInteriorDetails";
 
 export const AssemblyScene = memo(function AssemblyScene() {
   const components = useBuildStore(state => state.components);
@@ -21,6 +22,7 @@ export const AssemblyScene = memo(function AssemblyScene() {
   const [caseX, caseY, caseZ] = scale;
   const formFactor = motherboard?.compatibility.motherboardFormFactor ?? null;
   const brightCase = pcCase ? /white|snow|silver/i.test(pcCase.name) : false;
+  const caseRgb = pcCase ? /\b(rgb|argb|drgb)\b/i.test(pcCase.name) : false;
   const shell = brightCase ? "#a9b5ba" : "#424e58";
   const mounts = useMemo(
     () => resolveAssemblyMounts(formFactor, [caseX, caseY, caseZ]),
@@ -44,12 +46,13 @@ export const AssemblyScene = memo(function AssemblyScene() {
     {[-1.2, 1.2].map(x => <Block key={x} position={[x, -2.32, 0]} size={[0.28, 0.18, 1.2]} />)}
     <mesh position={[1.53, 0, 0]} castShadow>
       <boxGeometry args={[0.024, 4.18, 1.52]} />
-      <meshPhysicalMaterial color="#d7e8ec" transparent opacity={0.18} roughness={0.045} metalness={0.06} depthWrite={false} clearcoat={1} clearcoatRoughness={0.04} />
+      <meshPhysicalMaterial color="#d7e8ec" transparent opacity={0.1} roughness={0.045} metalness={0.06} depthWrite={false} clearcoat={1} clearcoatRoughness={0.04} />
     </mesh>
     <mesh position={[0, 0, -0.8]}><boxGeometry args={[3.02, 4.12, 0.015]} /><meshPhysicalMaterial color="#324a52" transparent opacity={0.16} roughness={0.07} metalness={0.15} depthWrite={false} clearcoat={1} /></mesh>
-    <mesh position={[0, 1.2, 0.77]}><boxGeometry args={[2.7, 1.65, 0.018]} /><meshPhysicalMaterial color="#a6c9d0" transparent opacity={0.09} roughness={0.05} metalness={0.08} depthWrite={false} clearcoat={1} /></mesh>
-    {[-0.92, 0.92].map(y => <Fan key={y} position={[1.42, y, 0]} scale={0.75} poweredOn={poweredOn} />)}
+    <mesh position={[0, 1.2, 0.77]}><boxGeometry args={[2.7, 1.65, 0.018]} /><meshPhysicalMaterial color="#a6c9d0" transparent opacity={0.035} roughness={0.05} metalness={0.08} depthWrite={false} clearcoat={1} /></mesh>
+    {[-0.92, 0.92].map(y => <Fan key={y} position={[1.42, y, 0]} scale={0.75} poweredOn={poweredOn} rgb={caseRgb} />)}
     <mesh position={[1.54, 1.93, 0.56]}><cylinderGeometry args={[0.045, 0.045, 0.012, 24]} /><meshStandardMaterial color={poweredOn ? "#9ce8d8" : "#72858a"} emissive="#61ebca" emissiveIntensity={poweredOn ? 2 : 0} /></mesh>
+    <CaseInteriorDetails lightShell={brightCase} />
     </group>
     {/* The near side is intentionally open, exposing the entire assembly. */}
     {components.filter(item => item.category !== "case" && item.category !== "monitor" && (!focused || focused === "case" || focused === "rgb-lighting" || item.category === focused || item.category === "motherboard")).map(item =>

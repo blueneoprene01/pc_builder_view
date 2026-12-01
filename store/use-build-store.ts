@@ -27,7 +27,7 @@ export const useBuildStore = create<BuildState>((set, get) => ({
         lastAction: `${component.manufacturer} ${component.name} added to the build.`,
       };
     });
-    useSceneStore.setState({ poweredOn: false });
+    useSceneStore.setState({ poweredOn: false, finished: false });
   },
   removeComponent: (id) => {
     const removed = get().components.find(component => component.id === id);
@@ -38,6 +38,7 @@ export const useBuildStore = create<BuildState>((set, get) => ({
     }));
     useSceneStore.setState(state => ({
       poweredOn: false,
+      finished: false,
       focusCategory: state.focusCategory === removed.category ? null : state.focusCategory,
     }));
   },

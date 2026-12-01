@@ -13,21 +13,28 @@ export function CaptureController() {
       const background = scene.background;
       const perspective = camera as PerspectiveCamera;
       const aspect = perspective.aspect;
+      const context = gl.getContext();
+      const maxSize = Math.min(
+        Number(context.getParameter(context.MAX_RENDERBUFFER_SIZE)),
+        Number(context.getParameter(context.MAX_TEXTURE_SIZE)),
+      );
+      const width = maxSize >= 3840 ? 3840 : maxSize >= 2560 ? 2560 : Math.min(1920, maxSize);
+      const height = Math.round(width * 9 / 16);
       try {
         gl.setPixelRatio(1);
-        gl.setSize(3840, 2160, false);
-        perspective.aspect = 3840 / 2160;
+        gl.setSize(width, height, false);
+        perspective.aspect = width / height;
         perspective.updateProjectionMatrix();
         scene.background = new Color("#080c12");
         gl.render(scene, camera);
         const url = gl.domElement.toDataURL("image/png");
         const link = document.createElement("a");
         link.href = url;
-        link.download = "formfactor-build-4k.png";
+        link.download = `formfactor-build-${width}x${height}.png`;
         link.click();
-        window.dispatchEvent(new CustomEvent("capture-result", { detail: "4K image downloaded." }));
+        window.dispatchEvent(new CustomEvent("capture-result", { detail: `${width} × ${height} image downloaded.` }));
       } catch {
-        window.dispatchEvent(new CustomEvent("capture-result", { detail: "4K capture unavailable on this device." }));
+        window.dispatchEvent(new CustomEvent("capture-result", { detail: "High-resolution capture is unavailable on this device." }));
       } finally {
         scene.background = background;
         gl.setPixelRatio(dpr);

@@ -14,6 +14,7 @@ export function AssemblyStatus() {
   const inspect = useSceneStore(state => state.inspect);
   const poweredOn = useSceneStore(state => state.poweredOn);
   const togglePower = useSceneStore(state => state.togglePower);
+  const finishBuild = useSceneStore(state => state.finishBuild);
   const readiness = getBuildReadiness(components);
   const [captureStatus, setCaptureStatus] = useState("");
   useEffect(() => {
@@ -39,10 +40,15 @@ export function AssemblyStatus() {
       {poweredOn && readiness.ready ? "● PC running · Power off" : "Power on PC preview"}
     </button>
     {!readiness.ready ? <p className="mt-1 text-[0.6875rem] text-white/45">Add {readiness.missing.slice(0, 3).map(item => componentCategoryLabels[item]).join(", ")}{readiness.missing.length > 3 ? "…" : ""}{readiness.conflicts.length ? " and resolve conflicts" : ""} to power on.</p> : null}
+    <button type="button" className="part-add-button finish-build-button" disabled={!readiness.ready}
+      onClick={() => {
+        inspect(null);
+        finishBuild();
+      }}>Finish build · View live showcase</button>
     <button type="button" className="part-add-button" onClick={() => {
-      setCaptureStatus("Preparing 3840 × 2160 image…");
+      setCaptureStatus("Preparing high-resolution image…");
       window.dispatchEvent(new Event("capture-build"));
-    }}>Download 4K render</button>
+    }}>Download high-res render</button>
     <span className="text-xs text-white/60" role="status">{captureStatus}</span>
   </section>;
 }

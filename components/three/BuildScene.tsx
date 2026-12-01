@@ -7,6 +7,7 @@ import { AssemblyScene } from "@/components/three/AssemblyScene";
 import { CameraController } from "@/components/three/CameraController";
 import { PerformanceCollector } from "@/components/three/PerformanceCollector";
 import { MonitorAssembly } from "@/components/three/MonitorAssembly";
+import { SceneMotionDriver } from "@/components/three/SceneMotionDriver";
 
 interface BuildSceneProps {
   debug: boolean;
@@ -37,6 +38,7 @@ function BuildSceneComponent({ debug }: BuildSceneProps) {
 
       <CameraController />
       <PerformanceCollector enabled={debug} />
+      <SceneMotionDriver />
     </>
   );
 }
