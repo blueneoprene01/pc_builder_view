@@ -2,7 +2,7 @@
 
 import { ReactLenis, type LenisRef } from "lenis/react";
 import { AnimatePresence, motion } from "motion/react";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { CatalogFilters } from "@/components/catalog/CatalogFilters";
@@ -17,6 +17,8 @@ import {
 import { useBuildStore } from "@/store/use-build-store";
 import { useCatalogStore } from "@/store/use-catalog-store";
 import { componentCategoryLabels } from "@/types/components";
+import { getBuildReadiness } from "@/lib/compatibility/build-readiness";
+import { useSceneStore } from "@/store/use-scene-store";
 
 export function ComponentBrowser() {
   const [page, setPage] = useState({ key: "", count: 24 });
@@ -38,6 +40,9 @@ export function ComponentBrowser() {
   const setCurrency = useCatalogStore((state) => state.setCurrency);
   const resetFilters = useCatalogStore((state) => state.resetFilters);
   const installed = useBuildStore((state) => state.components);
+  const finishBuild = useSceneStore((state) => state.finishBuild);
+  const readiness = useMemo(() => getBuildReadiness(installed), [installed]);
+  const remaining = readiness.missing.length + readiness.conflicts.length;
 
   const results = useMemo(() => {
     const searched = searchCatalog(query);
@@ -173,6 +178,19 @@ export function ComponentBrowser() {
               </ReactLenis>
             </div>
           </div>
+          <footer className="catalog-finish-bar">
+            <div className="catalog-finish-copy" id="catalog-finish-hint" role="status">
+              <strong>{readiness.ready ? "Ready to finish" : `${remaining} step${remaining === 1 ? "" : "s"} remaining`}</strong>
+              <span>{readiness.ready ? "Open your live build showcase" : readiness.conflicts.length
+                ? "Resolve incompatible parts to finish"
+                : `Add ${readiness.missing.slice(0, 2).map(item => componentCategoryLabels[item]).join(" and ")}${readiness.missing.length > 2 ? " and more" : ""}`}</span>
+            </div>
+            <button type="button" className="catalog-finish-button" disabled={!readiness.ready}
+              aria-describedby="catalog-finish-hint" onClick={() => {
+                closeCatalog();
+                finishBuild();
+              }}><Sparkles aria-hidden="true" size={16} /> Finish build</button>
+          </footer>
         </motion.section>
       ) : null}
     </AnimatePresence>
